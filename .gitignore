@@ -1,0 +1,20 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+.env
+.env.*
+!.env.example
+serviceAccount*.json
+*firebase-adminsdk*.json
+*.log
+.DS_Store
+.vscode/
+.patches/
+Claude outputs/
+PROMPTS*.md
+
+*.pdf

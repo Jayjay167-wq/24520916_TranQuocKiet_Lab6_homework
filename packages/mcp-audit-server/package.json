@@ -1,0 +1,31 @@
+{
+  "name": "@lab6/mcp-audit-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "MCP server (SDK v2, stdio) audit secret leaks và nút thiếu nhãn cho repo Lab 6",
+  "bin": {
+    "lab6-mcp-audit": "dist/src/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/src/index.js",
+    "inspect": "npx @modelcontextprotocol/inspector node dist/src/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "agent": "tsx agent/cli.ts",
+    "agent:mock": "tsx agent/cli.ts --mock"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.0.0",
+    "ai": "^7.0.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.0",
+    "vitest": "^3.2.4"
+  }
+}
