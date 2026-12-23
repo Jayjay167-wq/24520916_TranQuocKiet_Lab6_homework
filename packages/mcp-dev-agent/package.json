@@ -12,17 +12,24 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/mcp-dev-agent/src/index.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "agent": "tsx agent/cli.ts",
+    "agent:mock": "tsx agent/cli.ts --mock"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.0.0",
+    "ai": "^7.0.0",
+    "diff": "^9.0.0",
     "playwright": "^1.57.0",
     "typescript": "~5.9.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
     "tsx": "^4.20.0",
+    "vite": "^7.1.0",
     "vitest": "^3.2.4"
   }
 }
