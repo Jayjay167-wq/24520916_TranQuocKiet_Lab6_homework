@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Post } from '../types/post.ts'
-import { createFeedState, feedReducer, mergeIncomingPost } from './feedReducer.ts'
+import type { FeedPost, Post } from '../types/post.ts'
+import { createFeedState, feedReducer, mergeIncomingPost, type FeedState } from './feedReducer.ts'
 
 const existingPost: Post = {
   _id: '6759b2000000000000000001',
@@ -92,7 +92,7 @@ describe('feedReducer', () => {
     expect(state.rejectedCount).toBe(1)
   })
 
-  it('bài tự đăng (addPost) rồi Pusher bắn về cùng _id: chỉ 1 card', () => {
+  it('bài đã có trong feed rồi Pusher bắn về cùng _id: chỉ 1 card', () => {
     const created: Post = { ...incomingPayload, likeCount: 0, verified: false }
     let state = createFeedState([existingPost])
     state = feedReducer(state, { type: 'inserted', payload: created })
@@ -105,5 +105,56 @@ describe('feedReducer', () => {
 
     expect(state).toBe(afterLocal)
     expect(state.posts.map((post) => post._id)).toEqual([incomingPayload._id, existingPost._id])
+  })
+})
+
+describe('optimistic update', () => {
+  const TEMP_ID = 'temp-1'
+  const saved: Post = { ...incomingPayload, likeCount: 0, verified: false }
+  const optimistic: FeedPost = { ...saved, _id: TEMP_ID, mediaUrl: 'blob:http://localhost/anh', pending: true }
+  const ids = (state: FeedState) => state.posts.map((post) => post._id)
+  const start = () => feedReducer(createFeedState([existingPost]), { type: 'optimistic-added', post: optimistic })
+
+  it('card tạm hiện ngay ở đầu feed, đánh dấu pending', () => {
+    const state = start()
+    expect(ids(state)).toEqual([TEMP_ID, existingPost._id])
+    expect(state.posts[0]?.pending).toBe(true)
+  })
+
+  it('server trả về trước, Pusher sau: 1 card, hết pending', () => {
+    let state = feedReducer(start(), { type: 'optimistic-confirmed', tempId: TEMP_ID, post: saved })
+    state = feedReducer(state, { type: 'inserted', payload: incomingPayload })
+
+    expect(ids(state)).toEqual([saved._id, existingPost._id])
+    expect(state.posts[0]?.pending).toBeUndefined()
+  })
+
+  it('Pusher tới TRƯỚC response: không lúc nào có 2 card', () => {
+    let state = feedReducer(start(), { type: 'inserted', payload: incomingPayload })
+    expect(ids(state)).toEqual([TEMP_ID, existingPost._id])
+
+    state = feedReducer(state, { type: 'optimistic-confirmed', tempId: TEMP_ID, post: saved })
+    expect(ids(state)).toEqual([saved._id, existingPost._id])
+    expect(state.heldPosts).toEqual([])
+  })
+
+  it('lỗi → rollback: feed trở lại như cũ', () => {
+    const state = feedReducer(start(), { type: 'optimistic-failed', tempId: TEMP_ID })
+    expect(ids(state)).toEqual([existingPost._id])
+  })
+
+  it('mất response nhưng server đã lưu (Pusher đã báo): gỡ card tạm, giữ bài thật', () => {
+    let state = feedReducer(start(), { type: 'inserted', payload: incomingPayload })
+    state = feedReducer(state, { type: 'optimistic-failed', tempId: TEMP_ID })
+    expect(ids(state)).toEqual([saved._id, existingPost._id])
+  })
+
+  it('bài của người khác vẫn hiện ngay trong lúc mình đang đăng, card mình giữ đúng chỗ', () => {
+    const other = { ...incomingPayload, _id: '6759b20000000000000000bb', authorUid: 'uid-khac' }
+    let state = feedReducer(start(), { type: 'inserted', payload: other })
+    expect(ids(state)).toEqual([other._id, TEMP_ID, existingPost._id])
+
+    state = feedReducer(state, { type: 'optimistic-confirmed', tempId: TEMP_ID, post: saved })
+    expect(ids(state)).toEqual([other._id, saved._id, existingPost._id])
   })
 })

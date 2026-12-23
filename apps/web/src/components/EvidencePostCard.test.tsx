@@ -48,4 +48,12 @@ describe('EvidencePostCard (contract slide 30)', () => {
     expect(markup.match(/type="button"/g)).toHaveLength(3)
     expect(markup).not.toMatch(/(div|span)[^>]*onclick/i)
   })
+
+  it('card tạm (pending): aria-busy, có nhãn "Đang đăng…", khóa cả 3 nút', () => {
+    const markup = renderToStaticMarkup(<EvidencePostCard post={{ ...post, _id: 'temp-1', pending: true }} />)
+    expect(markup).toContain('aria-busy="true"')
+    expect(markup).toContain('Đang đăng…')
+    expect(markup.match(/disabled=""/g)).toHaveLength(3)
+    expect(html()).not.toContain('disabled')
+  })
 })

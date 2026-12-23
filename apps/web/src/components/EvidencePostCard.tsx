@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import type { Post } from '../types/post.ts'
+import type { FeedPost } from '../types/post.ts'
 
 const timeFormatter = new Intl.DateTimeFormat('vi-VN', {
   dateStyle: 'short',
@@ -7,7 +7,7 @@ const timeFormatter = new Intl.DateTimeFormat('vi-VN', {
 })
 
 type EvidencePostCardProps = {
-  post: Post
+  post: FeedPost
 }
 
 export function EvidencePostCard({ post }: EvidencePostCardProps) {
@@ -38,11 +38,12 @@ export function EvidencePostCard({ post }: EvidencePostCardProps) {
   return (
     // key={post._id} đặt ở chỗ map (PostStream), không phải trong component như code mẫu slide 30:
     // key trong JSX trả về của chính component không có tác dụng với React.
-    <article className="card post-card evidence-card" aria-labelledby={titleId}>
+    <article className="card post-card evidence-card" aria-labelledby={titleId} aria-busy={post.pending}>
       <header className="post-header">
         <h3 id={titleId} className="post-author">
           {post.username}
           {post.verified && <span className="badge">Đã xác minh</span>}
+          {post.pending && <span className="badge badge--pending">Đang đăng…</span>}
         </h3>
         <time dateTime={post.createdAt} className="muted">
           {timeFormatter.format(new Date(post.createdAt))}
@@ -65,12 +66,14 @@ export function EvidencePostCard({ post }: EvidencePostCardProps) {
 
       {/* Toggle theo APG: tên cố định, trạng thái do aria-pressed truyền đạt (code mẫu slide 30 đổi chữ
           "Verify Evidence" ↔ "Evidence Verified" khi bấm → screen reader đọc vừa đổi tên vừa đổi trạng thái). */}
+      {/* Card tạm chưa có trên server nên các nút bị khóa tới khi có bài thật. */}
       <div className="post-actions">
         <button
           type="button"
           aria-pressed={liked}
           aria-label={`Thích bài của ${post.username}`}
           onClick={() => setLiked((value) => !value)}
+          disabled={post.pending}
         >
           <span aria-hidden="true">{liked ? '♥' : '♡'}</span> <span aria-hidden="true">Thích</span>
         </button>
@@ -80,6 +83,7 @@ export function EvidencePostCard({ post }: EvidencePostCardProps) {
           aria-pressed={verified}
           aria-label={`Xác minh bằng chứng của ${post.username}`}
           onClick={() => setVerified((value) => !value)}
+          disabled={post.pending}
         >
           <span aria-hidden="true">{verified ? '✔' : '✓'}</span> <span aria-hidden="true">Xác minh</span>
         </button>
@@ -88,6 +92,7 @@ export function EvidencePostCard({ post }: EvidencePostCardProps) {
           aria-pressed={shared}
           aria-label={`Chia sẻ bài của ${post.username}`}
           onClick={() => void handleShare()}
+          disabled={post.pending}
         >
           <span aria-hidden="true">↗</span> <span aria-hidden="true">Chia sẻ</span>
         </button>

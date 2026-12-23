@@ -1,85 +1,30 @@
-import { useId, useState, type FormEvent } from 'react'
-import { createPost } from '../lib/api.ts'
-import type { Post } from '../types/post.ts'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { UploadAbortedError } from '../lib/cloudinaryUpload.ts'
+import type { PublishEvidenceInput } from '../lib/publishEvidence.ts'
 import { MediaUpload } from './MediaUpload.tsx'
+
+export type EvidenceDraft = PublishEvidenceInput & {
+  /** blob: URL để card tạm hiện ảnh ngay khi chưa tải lên xong. */
+  previewUrl?: string
+}
 
 type EvidenceUploadFormProps = {
   canPost: boolean
-  /** Bài vừa tạo — đưa vào feed ngay, Pusher bắn về sau sẽ bị dedupe theo _id. */
-  onPosted: (post: Post) => void
+  /** Resolve khi bài đã lưu; reject khi lỗi (card tạm đã được gỡ khỏi feed). */
+  onPublish: (draft: EvidenceDraft) => Promise<void>
   onRequestSignIn: () => void
 }
 
-export function EvidenceUploadForm({ canPost, onPosted, onRequestSignIn }: EvidenceUploadFormProps) {
-  const baseId = useId()
-  const ids = {
-    heading: `${baseId}-heading`,
-    caption: `${baseId}-caption`,
-  }
-  const [mediaUrl, setMediaUrl] = useState<string | null>(null)
-  const [uploading, setUploading] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [status, setStatus] = useState('')
-  // Đổi key để remount MediaUpload (xóa file đã chọn, thanh tiến độ) sau khi đăng xong.
-  const [uploadKey, setUploadKey] = useState(0)
+type SelectedMedia = { file: File; previewUrl: string }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = event.currentTarget
-    const caption = String(new FormData(form).get('caption') ?? '').trim()
-    setError(null)
-    setStatus('')
-
-    if (uploading) {
-      setError('Ảnh đang tải lên, đợi xong rồi đăng.')
-      return
-    }
-    if (caption === '' && !mediaUrl) {
-      setError('Cần mô tả hoặc ảnh bằng chứng.')
-      return
-    }
-
-    setSubmitting(true)
-    try {
-      const post = await createPost({ caption, ...(mediaUrl ? { mediaUrl } : {}) })
-      onPosted(post)
-      form.reset()
-      setMediaUrl(null)
-      setUploadKey((key) => key + 1)
-      setStatus('Đã đăng bằng chứng.')
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : 'Đăng bài thất bại.')
-    } finally {
-      setSubmitting(false)
-    }
-  }
+export function EvidenceUploadForm({ canPost, onPublish, onRequestSignIn }: EvidenceUploadFormProps) {
+  const headingId = useId()
 
   return (
-    <section className="card upload-form" aria-labelledby={ids.heading}>
-      <h2 id={ids.heading}>Đăng bằng chứng</h2>
+    <section className="card upload-form" aria-labelledby={headingId}>
+      <h2 id={headingId}>Đăng bằng chứng</h2>
       {canPost ? (
-        <form onSubmit={(event) => void handleSubmit(event)} noValidate aria-busy={submitting}>
-          <div className="field">
-            <label htmlFor={ids.caption}>Mô tả</label>
-            <textarea id={ids.caption} name="caption" rows={3} maxLength={2200} />
-          </div>
-
-          <MediaUpload key={uploadKey} onUploaded={setMediaUrl} onUploadingChange={setUploading} />
-
-          {error && (
-            <p role="alert" className="form-error">
-              {error}
-            </p>
-          )}
-
-          <button type="submit" className="btn-primary" disabled={submitting || uploading}>
-            {submitting ? 'Đang đăng…' : 'Đăng'}
-          </button>
-          <p role="status" className="muted">
-            {status}
-          </p>
-        </form>
+        <PublishForm onPublish={onPublish} />
       ) : (
         <div className="upload-signin">
           <p className="muted">Đăng nhập để đăng bằng chứng.</p>
@@ -89,5 +34,106 @@ export function EvidenceUploadForm({ canPost, onPosted, onRequestSignIn }: Evide
         </div>
       )}
     </section>
+  )
+}
+
+/** Tách riêng để đăng xuất giữa chừng → unmount → hủy upload và thu hồi blob: URL. */
+function PublishForm({ onPublish }: Pick<EvidenceUploadFormProps, 'onPublish'>) {
+  const captionId = useId()
+  const [media, setMedia] = useState<SelectedMedia | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [progress, setProgress] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [status, setStatus] = useState('')
+  const controllerRef = useRef<AbortController | null>(null)
+  const previewUrlRef = useRef<string | null>(null)
+
+  function selectMedia(file: File | null) {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+    const previewUrl = file ? URL.createObjectURL(file) : null
+    previewUrlRef.current = previewUrl
+    setMedia(file && previewUrl ? { file, previewUrl } : null)
+  }
+
+  useEffect(
+    () => () => {
+      controllerRef.current?.abort()
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+    },
+    [],
+  )
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (submitting) return
+    const form = event.currentTarget
+    const caption = String(new FormData(form).get('caption') ?? '').trim()
+    setError(null)
+    setStatus('')
+
+    if (caption === '' && !media) {
+      setError('Cần mô tả hoặc ảnh bằng chứng.')
+      return
+    }
+
+    const controller = new AbortController()
+    controllerRef.current = controller
+    setSubmitting(true)
+    setStatus('Đang đăng bài…')
+    if (media) setProgress(0)
+
+    try {
+      await onPublish({
+        caption,
+        signal: controller.signal,
+        ...(media ? { file: media.file, previewUrl: media.previewUrl, onProgress: setProgress } : {}),
+      })
+      form.reset()
+      selectMedia(null)
+      setStatus('Đã đăng bằng chứng.')
+    } catch (publishError) {
+      // Giữ nguyên mô tả và ảnh trong form để bấm Đăng lại được ngay.
+      if (publishError instanceof UploadAbortedError) {
+        setStatus('Đã hủy đăng, nội dung vẫn còn trong form.')
+      } else {
+        const reason = publishError instanceof Error ? publishError.message : 'Lỗi không xác định.'
+        setStatus('')
+        setError(`Đăng bài thất bại, đã gỡ bài tạm khỏi feed. ${reason}`)
+      }
+    } finally {
+      controllerRef.current = null
+      setSubmitting(false)
+      setProgress(null)
+    }
+  }
+
+  return (
+    <form onSubmit={(event) => void handleSubmit(event)} noValidate aria-busy={submitting}>
+      <div className="field">
+        <label htmlFor={captionId}>Mô tả</label>
+        <textarea id={captionId} name="caption" rows={3} maxLength={2200} readOnly={submitting} />
+      </div>
+
+      <MediaUpload
+        previewUrl={media?.previewUrl}
+        progress={progress}
+        disabled={submitting}
+        onSelect={selectMedia}
+        onCancel={() => controllerRef.current?.abort()}
+      />
+
+      {error && (
+        <p role="alert" className="form-error">
+          {error}
+        </p>
+      )}
+
+      <button type="submit" className="btn-primary" disabled={submitting}>
+        {submitting ? 'Đang đăng…' : 'Đăng'}
+      </button>
+      <p role="status" className="muted">
+        {status}
+      </p>
+    </form>
   )
 }

@@ -19,5 +19,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // Test optimistic update chặn các request tới địa chỉ này bằng page.route, không cần API chạy thật.
+    env: { VITE_API_URL: 'http://localhost:5000' },
   },
 })

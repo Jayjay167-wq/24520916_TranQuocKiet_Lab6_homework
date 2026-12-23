@@ -109,6 +109,8 @@ button:disabled {
 
 .field {
   display: grid;
+  /* minmax(0, …): ô chọn file có bề rộng tối thiểu lớn, không được đẩy form tràn khung trên mobile. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
   margin-bottom: 1rem;
 }
@@ -396,4 +398,14 @@ button:disabled {
   .stories-track {
     scroll-behavior: auto;
   }
+}
+
+/* Card tạm khi đang đăng (HW1-T3) */
+.badge--pending {
+  background: #b45309;
+}
+
+.post-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }

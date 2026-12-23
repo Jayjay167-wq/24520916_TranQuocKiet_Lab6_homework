@@ -1,9 +1,9 @@
 import { useId } from 'react'
-import type { Post } from '../types/post.ts'
+import type { FeedPost } from '../types/post.ts'
 import { EvidencePostCard } from './EvidencePostCard.tsx'
 
 type PostStreamProps = {
-  posts: readonly Post[]
+  posts: readonly FeedPost[]
 }
 
 export function PostStream({ posts }: PostStreamProps) {

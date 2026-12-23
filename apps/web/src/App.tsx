@@ -1,18 +1,25 @@
 import { useState } from 'react'
 import { AuthDialog } from './components/AuthDialog.tsx'
-import { EvidenceUploadForm } from './components/EvidenceUploadForm.tsx'
+import { EvidenceUploadForm, type EvidenceDraft } from './components/EvidenceUploadForm.tsx'
 import { PostStream } from './components/PostStream.tsx'
 import { StoriesCarousel } from './components/StoriesCarousel.tsx'
 import { MOCK_POSTS, MOCK_STORIES } from './data/mockFeed.ts'
 import { useAuthUser } from './hooks/useAuthUser.ts'
 import { useSocialFeed } from './hooks/useSocialFeed.ts'
 import { logout } from './lib/firebase.ts'
+import { createOptimisticPost, publishEvidence } from './lib/publishEvidence.ts'
 
 export default function App() {
   const authState = useAuthUser()
   const [authDialogOpen, setAuthDialogOpen] = useState(false)
   // Dữ liệu mẫu làm trang đầu tới khi có GET /api/v2/posts (EX2).
   const feed = useSocialFeed(MOCK_POSTS)
+
+  async function handlePublish({ previewUrl, ...draft }: EvidenceDraft) {
+    if (authState.status !== 'signed-in') throw new Error('Bạn cần đăng nhập để đăng bằng chứng.')
+    const optimistic = createOptimisticPost(authState.user, { caption: draft.caption, previewUrl })
+    await feed.publishPost(optimistic, () => publishEvidence(draft))
+  }
 
   return (
     <>
@@ -46,7 +53,7 @@ export default function App() {
         <StoriesCarousel stories={MOCK_STORIES} />
         <EvidenceUploadForm
           canPost={authState.status === 'signed-in'}
-          onPosted={feed.addPost}
+          onPublish={handlePublish}
           onRequestSignIn={() => setAuthDialogOpen(true)}
         />
         <p className="muted feed-status">

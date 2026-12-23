@@ -2,7 +2,7 @@ import request from 'supertest'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp } from '../app.js'
 import { uploadImageBuffer } from '../lib/cloudinaryUpload.js'
-import { detectImageType, MAX_AVATAR_BYTES } from '../middleware/upload.js'
+import { avatarFileFilter, detectImageType, MAX_AVATAR_BYTES } from '../middleware/upload.js'
 import { AUTH_HEADER, EXE_BYTES, JPEG_BYTES, PNG_BYTES, TEST_USER } from '../test/helpers.js'
 
 vi.mock('../lib/cloudinaryUpload.js', () => ({ uploadImageBuffer: vi.fn() }))
@@ -107,13 +107,31 @@ describe(`POST ${ENDPOINT}`, () => {
     )
   })
 
-  it('JPEG thật nhưng client khai text/plain → vẫn nhận là image/jpeg (tin nội dung, không tin header)', async () => {
+  it('khai image/png nhưng nội dung là JPEG → nhận là image/jpeg (tin nội dung, không tin header)', async () => {
     const res = await request(app)
       .post(ENDPOINT)
       .set(AUTH_HEADER)
-      .attach('avatar', JPEG_BYTES, { filename: 'avatar.txt', contentType: 'text/plain' })
+      .attach('avatar', JPEG_BYTES, { filename: 'avatar.png', contentType: 'image/png' })
 
     expect(res.status).toBe(201)
     expect(res.body.mimeType).toBe('image/jpeg')
+  })
+
+  it.each(['text/plain', 'image/svg+xml', 'application/pdf'])('fileFilter: khai %s → 400 dù nội dung là ảnh', async (contentType) => {
+    const res = await request(app)
+      .post(ENDPOINT)
+      .set(AUTH_HEADER)
+      .attach('avatar', JPEG_BYTES, { filename: 'avatar.jpg', contentType })
+
+    expect(res.status).toBe(400)
+    expect(res.body).toEqual({ error: 'INVALID_FILE_TYPE', message: 'Chỉ nhận ảnh JPEG hoặc PNG' })
+    expect(uploadMock).not.toHaveBeenCalled()
+  })
+
+  it('fileFilter đồng bộ: callback được gọi trước khi hàm trả về', () => {
+    const callback = vi.fn()
+    const file = { mimetype: 'image/png' } as Express.Multer.File
+    avatarFileFilter({} as Parameters<typeof avatarFileFilter>[0], file, callback)
+    expect(callback).toHaveBeenCalledExactlyOnceWith(null, true)
   })
 })

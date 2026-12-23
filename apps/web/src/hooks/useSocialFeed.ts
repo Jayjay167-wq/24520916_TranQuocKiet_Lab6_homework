@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useState } from 'react'
 import Pusher from 'pusher-js'
-import type { Post } from '../types/post.ts'
+import type { FeedPost, Post } from '../types/post.ts'
 import { createFeedState, feedReducer } from './feedReducer.ts'
 
 const CHANNEL_NAME = 'posts'
@@ -13,11 +13,14 @@ const PUSHER_CLUSTER = import.meta.env.VITE_PUSHER_CLUSTER
 export type FeedConnection = 'disabled' | 'initialized' | 'connecting' | 'connected' | 'unavailable' | 'failed' | 'disconnected'
 
 export type SocialFeed = {
-  posts: readonly Post[]
+  posts: readonly FeedPost[]
   rejectedCount: number
   connection: FeedConnection
-  /** Đưa bài vừa đăng vào feed ngay; đi qua cùng reducer nên Pusher bắn lại cùng _id sẽ bị bỏ. */
-  addPost: (post: Post) => void
+  /**
+   * Optimistic update: hiện `optimistic` ngay, chạy `save`, rồi thay bằng bài server trả về.
+   * `save` lỗi → gỡ card tạm và ném lại lỗi cho nơi gọi hiển thị.
+   */
+  publishPost: (optimistic: FeedPost, save: () => Promise<Post>) => Promise<void>
 }
 
 /**
@@ -30,8 +33,14 @@ export function useSocialFeed(initialPosts: readonly Post[] = []): SocialFeed {
     PUSHER_KEY && PUSHER_CLUSTER ? 'initialized' : 'disabled',
   )
 
-  const addPost = useCallback((post: Post) => {
-    dispatch({ type: 'inserted', payload: post })
+  const publishPost = useCallback(async (optimistic: FeedPost, save: () => Promise<Post>) => {
+    dispatch({ type: 'optimistic-added', post: optimistic })
+    try {
+      dispatch({ type: 'optimistic-confirmed', tempId: optimistic._id, post: await save() })
+    } catch (error) {
+      dispatch({ type: 'optimistic-failed', tempId: optimistic._id })
+      throw error
+    }
   }, [])
 
   useEffect(() => {
@@ -58,5 +67,5 @@ export function useSocialFeed(initialPosts: readonly Post[] = []): SocialFeed {
     }
   }, [])
 
-  return { posts: state.posts, rejectedCount: state.rejectedCount, connection, addPost }
+  return { posts: state.posts, rejectedCount: state.rejectedCount, connection, publishPost }
 }

@@ -29,13 +29,14 @@ async function getIdToken(): Promise<string> {
 async function postJson<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
   if (!API_URL) throw new Error('Thiếu VITE_API_URL trong apps/web/.env.local')
 
+  const token = await getIdToken()
+  // fetch chỉ reject khi không tới được server (mất mạng, API tắt, CORS) → đổi "Failed to fetch" thành câu dễ hiểu.
   const response = await fetch(`${API_URL}${path}`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${await getIdToken()}`,
-    },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify(body),
+  }).catch(() => {
+    throw new ApiError(0, 'Không kết nối được máy chủ, kiểm tra mạng rồi thử lại.')
   })
   const data: unknown = await response.json().catch(() => null)
 

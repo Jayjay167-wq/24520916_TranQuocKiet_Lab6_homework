@@ -33,6 +33,11 @@ export const StoryListSchema = z.array(StorySchema)
 
 /** Type suy ra từ schema — không viết interface tay để tránh lệch với runtime. */
 export type Post = z.infer<typeof PostSchema>
+/**
+ * Bài hiển thị trong feed. `pending: true` là card tạm của optimistic update: `_id` là id tạm
+ * (`temp-…`, không phải ObjectId) và `mediaUrl` là blob: URL của ảnh trên máy, nên không parse qua PostSchema.
+ */
+export type FeedPost = Post & { pending?: boolean }
 /** Dạng dữ liệu trước khi parse (các field có default là optional). */
 export type PostInput = z.input<typeof PostSchema>
 export type Story = z.infer<typeof StorySchema>
