@@ -6,7 +6,7 @@ MSSV 24520916 · Monorepo npm workspaces (`apps/*`, `packages/*`). File này là
 
 | Phần | Công nghệ |
 |---|---|
-| `apps/web` | React 19 (`createRoot`), Vite 7, TypeScript strict, Zod v4, Firebase v10 **modular**, pusher-js, Vitest |
+| `apps/web` | React 19 (`createRoot`), Vite 7, TypeScript strict, Zod v4, Firebase v10 **modular**, pusher-js, `@sentry/react` 11 + `web-vitals`, Vitest |
 | `apps/api` | Express 5 (async handler không cần try/catch), TypeScript strict NodeNext, Mongoose 8 + change stream, firebase-admin, Pusher, multer ≥ 2.3 (memoryStorage), Vitest + supertest |
 | Media | Cloudinary **signed direct upload**: client xin chữ ký ở `POST /api/v2/media/sign`, rồi upload thẳng bằng `XMLHttpRequest` + `FormData` native |
 | `packages/mcp-audit-server` | MCP SDK v2 (`@modelcontextprotocol/server`, `registerTool`, `serveStdio`), tool `check_env_leaks` + `audit_wcag_buttons`; QA agent dùng AI SDK 7 (`ToolLoopAgent`, `isStepCount(15)`, `toolApproval`) |
@@ -16,7 +16,8 @@ MSSV 24520916 · Monorepo npm workspaces (`apps/*`, `packages/*`). File này là
 ## Cấu trúc
 
 ```text
-apps/web/                     React SPA (feed, auth dialog, media upload)
+README.md                     Kiến trúc, chạy local, deploy
+apps/web/                     React SPA: tab feed, tab Man Dan FC Tracker (src/features/mandan)
 apps/api/                     Express API: /api/v2/posts, /api/v2/media/sign, /api/v2/users/me/avatar
 packages/mcp-audit-server/    MCP server (src/), QA agent (agent/), fixture cố ý sai (fixtures/), test/
 packages/mcp-dev-agent/       MCP server 3 tool (src/), dev agent (agent/), fixture cố ý sai (fixtures/), test/
@@ -36,7 +37,7 @@ npm run typecheck          # tsc --noEmit cho cả 4 workspace
 npm run lint               # ESLint: a11y + pattern cấm bên dưới
 npm run check:legacy       # không còn GridFS, URL Heroku, API render cũ của React
 npm test                   # Vitest: web, api (supertest), 2 package MCP (agent chạy mock model, cần Chromium)
-npm run test:e2e           # Playwright: mở feed, stories + post card bằng bàn phím, optimistic upload
+npm run test:e2e           # Playwright: mở feed, stories + post card bằng bàn phím, optimistic upload, tracker, Sentry (DSN giả)
 npm run build -w apps/web
 npm run check:secrets      # bundle web không chứa secret của server
 ```
@@ -49,7 +50,7 @@ npm test -w packages/mcp-dev-agent
 npm run agent:mock -w packages/mcp-dev-agent
 ```
 
-`npm run verify` chạy gộp typecheck, lint, check:legacy và test. CI (`.github/workflows/ci.yml`) chạy đúng thứ tự typecheck → lint → check:legacy → vitest → playwright.
+`npm run verify` chạy gộp typecheck, lint, check:legacy và test. CI (`.github/workflows/ci.yml`) chạy trên mọi push và pull request, đúng thứ tự typecheck → lint → check:legacy → vitest → playwright.
 
 Audit nhanh bằng MCP: `npm run build -w packages/mcp-audit-server`, rồi `npx @modelcontextprotocol/inspector node packages/mcp-audit-server/dist/src/index.js` từ gốc repo. Khi quét cả repo, truyền `ignore: ["packages/mcp-audit-server/fixtures", "packages/mcp-dev-agent/fixtures"]`.
 
@@ -80,7 +81,7 @@ Thêm fixture cố ý sai thì đặt trong `packages/*/fixtures/`: `check:legac
 - Mỗi task một commit `feat(<task-id>): <mô tả thật>`, ví dụ `feat(ex3-t1): ...`. Không commit hộ người dùng: giao patch vào `.patches/` kèm khối lệnh PowerShell.
 - Trước mỗi `git add`, chạy `git status --short` và chỉ add đúng file của task. Không bao giờ `git add -A`.
 - Thêm package thì chạy `npm install` và add kèm `package-lock.json`.
-- Lỗi do AI sinh ra phải ghi vào `AI_FAILURE_AUDIT.md`, đủ 4 phần: prompt, output sai, root cause, fix đã verify.
+- Lỗi do AI sinh ra phải ghi vào `AI_FAILURE_AUDIT.md`, đủ: ngày, prompt, đoạn code sai, nguyên nhân, cách sửa (kèm cách đã verify), commit.
 
 ## Pattern cấm
 
@@ -98,6 +99,8 @@ Thêm fixture cố ý sai thì đặt trong `packages/*/fixtures/`: `check:legac
 ## Env
 
 - Tên biến: nguồn sự thật là `apps/api/src/config/env.ts` (server) và `apps/web/src/vite-env.d.ts` (client), không phải slide hay hướng dẫn chat. Server dùng `CORS_ORIGIN` (không phải `CLIENT_ORIGIN`) và 3 biến Firebase Admin `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` (không đọc file service account JSON).
+- Env thêm mới phải có trong `.env.example` tương ứng, để trống giá trị.
+- `VITE_SENTRY_DSN` trống thì Sentry tắt hẳn. Đừng bỏ `traceLifecycle: 'static'` hay gọi `setMeasurement` ngoài span: Sentry sẽ im lặng bỏ số đo (AF-15).
 - API chạy cổng 5000 (`PORT=5000`, `VITE_API_URL=http://localhost:5000`).
 - Agent không đọc, không in và không sửa file `.env*`. Tool `applyPatch` của QA agent chặn cứng việc sửa các file này.
 

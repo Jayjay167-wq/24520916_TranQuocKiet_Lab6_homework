@@ -1,241 +1,380 @@
 # AI_FAILURE_AUDIT: nhật ký lỗi do AI gây ra (Lab 6)
 
-Mỗi mục có đủ 4 phần: **Prompt** · **Output sai** · **Root cause** · **Fix đã verify**.
+Mỗi mục có: **Ngày** · **Commit sửa** · **Prompt** · **Code sai** · **Nguyên nhân** · **Cách sửa** (kèm cách đã verify).
 
-Trạng thái verify:
-- ✅ đã chạy và có bằng chứng ghi kèm.
-- ⏳ cần chạy trên máy thật trước khi commit (lúc viết mục đó, môi trường của AI không cài được package npm).
+- Commit ghi `EX` nằm ở repo bài tập trên lớp `Lab6_EX`, ghi `HW` nằm ở repo này.
+- Code sai có nhãn *dựng lại* được viết lại rút gọn từ mô tả lỗi, vì bản sai đã sửa trước khi commit. Không có nhãn là chép nguyên từ slide, tài liệu hoặc code cũ.
 
-| # | Task | Tóm tắt | Trạng thái |
-|---|---|---|---|
-| AF-01 | EX3-T1 | MCP SDK: slide đúng (v2 có thật), mẫu v1 `server.tool()` thì sai | ✅ |
-| AF-02 | EX3-T3 | AI SDK: `isStepCount`/`toolApproval` là tên thật của v7; gợi ý "dùng `stepCountIs`/`needsApproval`" là của v6 | ✅ |
-| AF-03 | EX3-T1 | `check_env_leaks` đọc sai `.gitignore` khi quét thư mục con → báo nhầm `.env` | ✅ |
-| AF-04 | EX3-T1 | Regex secret báo nhầm `autoComplete 'current-password' : 'new-password'` | ✅ |
-| AF-05 | EX3-T2 | File test và comment fixture chứa nguyên key giả; `arrayContaining` che lỗi đếm thừa | ✅ |
-| AF-06 | EX3-T3 | CLI agent: stdin dạng pipe làm readline đóng sớm → thoát mã 13 | ✅ |
-| AF-07 | EX1-T4 → EX3 | Vitest không cài được → AI chạy test bằng shim tự viết | ✅ |
-| AF-08 | EX1-T2 | `firebase.ts` throw ở module level → trắng trang khi thiếu env | ✅ |
-| AF-09 | EX2-T1/T2 | Tên biến env server trong hướng dẫn lệch code (`CLIENT_ORIGIN`/`CORS_ORIGIN`, service account, cổng) | ✅ |
-| AF-10 | HW2-T2 | `page.accessibility.snapshot()` trên slide không còn trong Playwright 1.66 → CDP `Accessibility.getFullAXTree` | ✅ |
-| AF-11 | HW2-T3 | AI SDK 7: tên trên slide đúng; AF-02 nói sai "sẽ lỗi import"; stub `ai` tự viết sai kiểu `stoppedBy` | ✅ |
-| AF-12 | HW2-T3 | MCP SDK v2: `ctx.mcpReq.elicitInput` đã deprecated → `inputRequired` | ✅ |
-| AF-13 | HW2-T2 → T4 | `audit_wcag_route` báo "0 vi phạm" cho trang trắng do app crash | ✅ |
-| AF-14 | HW2-T3 | CLI hỏi duyệt nhiều lần: readline mới cho mỗi câu làm mất câu trả lời đã đệm | ✅ |
+| # | Ngày | Task | Tóm tắt | Commit sửa |
+|---|---|---|---|---|
+| AF-01 | 2026-12-13 | EX3-T1 | Mẫu MCP SDK v1 `server.tool()` không chạy với v2 | EX `4d326c2` |
+| AF-02 | 2026-12-13 | EX3-T3 | Gợi ý tên API AI SDK 6 cho dự án dùng AI SDK 7 | EX `03f2aea` |
+| AF-03 | 2026-12-13 | EX3-T1 | `check_env_leaks` đọc sai `.gitignore`, báo nhầm `.env` | EX `4d326c2` |
+| AF-04 | 2026-12-13 | EX3-T1 | Regex secret báo nhầm `autoComplete` | EX `4d326c2` |
+| AF-05 | 2026-12-13 | EX3-T2 | File test tự chứa key giả; assertion lỏng che lỗi đếm thừa | EX `73cb9f7` |
+| AF-06 | 2026-12-13 | EX3-T3 | CLI agent thoát mã 13 khi stdin là pipe | EX `03f2aea` |
+| AF-07 | 2026-12-13 | EX1-T4 → EX3 | Báo "test qua" dựa trên shim tự viết, không phải Vitest | không có commit riêng |
+| AF-08 | 2026-12-13 | EX1-T2 | `firebase.ts` throw ở module level → trắng trang | EX `16abb0a` |
+| AF-09 | 2026-12-13 | EX2-T1/T2 | Tên biến env trong hướng dẫn lệch code | EX `16abb0a` |
+| AF-10 | 2026-12-23 | HW2-T2 | `page.accessibility.snapshot()` không còn trong Playwright 1.66 | HW `469fa3e` |
+| AF-11 | 2026-12-23 | HW2-T3 | Nhật ký ghi suy luận thành sự thật; stub `ai` sai kiểu | EX `ff8c326`, HW `7929186` |
+| AF-12 | 2026-12-23 | HW2-T3 | `elicitInput` đã deprecated trong MCP SDK v2 | HW `e9dba0a` |
+| AF-13 | 2026-12-23 | HW2-T2 → T4 | `audit_wcag_route` báo "0 vi phạm" cho trang trắng | HW `7929186` |
+| AF-14 | 2026-12-23 | HW2-T3 | CLI mất câu trả lời khi hỏi duyệt nhiều lần | HW `e9dba0a` |
+| AF-15 | 2026-12-23 | HW3-T3 | `Sentry.setMeasurement` theo slide 32 không gửi được số nào | HW `<điền hash hw3-t3>` |
+| AF-16 | 2026-12-23 | HW3-T2 | Badge thiếu tương phản, lint và MCP audit đều không bắt | HW `<điền hash hw3-t2>` |
+| AF-17 | 2026-12-23 | EX2-T1 → HW3-T4 | `npm start` của API không chạy được trên Render | HW `<điền hash hw3-t4>` |
+
+Lấy hash để điền: `git log --oneline`.
 
 ---
 
-## AF-01: MCP SDK v2: slide đúng, mẫu code v1 sai (EX3-T1)
+## AF-01: Mẫu code MCP SDK v1 không chạy với v2 (EX3-T1)
+
+**Ngày:** 2026-12-13 · **Commit sửa:** EX `4d326c2`
 
 **Prompt.** "EX3-T1: packages/mcp-audit-server (typescript). Slide yêu cầu @modelcontextprotocol/server v2 + registerTool + zod v4, check package nào thật sự có trên npm, lệch slide thì dùng cái thật và ghi rõ chỗ lệch…"
 
-**Output sai.** Phần lớn code mẫu (và gợi ý AI quen tay) vẫn là SDK v1:
-- `import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'`
-- `server.tool(name, { shape }, cb)`
-- `new StdioServerTransport()`
+**Code sai.** Phần lớn code mẫu và gợi ý AI quen tay vẫn là v1:
 
-Cài `@modelcontextprotocol/server` theo slide rồi chép code đó sẽ không chạy, vì v2 đã bỏ `server.tool()`. `TASK_DECOMPOSITION.md` cũng đoán trước là slide "rất mới, có thể lệch".
+```ts
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+server.tool(name, { shape }, cb)
+new StdioServerTransport()
+```
 
-**Root cause.** Dữ liệu huấn luyện và tutorial chủ yếu viết cho v1. `@modelcontextprotocol/sdk` 1.x vẫn còn được publish nên tên package nghe "đúng".
+**Nguyên nhân.** Dữ liệu huấn luyện và tutorial chủ yếu viết cho v1. Package v1 vẫn được publish nên tên nghe "đúng". `TASK_DECOMPOSITION.md` còn đoán slide có thể lệch, trong khi slide đúng.
 
-**Kết quả đối chiếu.** Slide **không lệch**. `@modelcontextprotocol/server` 2.0.0 là bản stable đi cùng spec 2026-07-28, và `McpServer` của v2 chỉ còn `registerTool`/`registerPrompt`/`registerResource`. Các khác biệt nhỏ đã áp dụng:
+**Cách sửa.**
 
-| Slide / v1 | Code thật (v2) |
+| v1 | v2 (đang dùng) |
 |---|---|
+| `server.tool()` | `registerTool()` |
 | tự tạo `StdioServerTransport` + `connect` | `serveStdio(factory)` từ `@modelcontextprotocol/server/stdio` |
-| `inputSchema` là object shape | `inputSchema: z.object(...)`, có thêm `outputSchema` → trả `structuredContent` |
-| docs import `zod/v4` | repo dùng `zod` ^4 (cùng API) |
+| `inputSchema` là object shape | `z.object(...)`, có thêm `outputSchema` → trả `structuredContent` |
 
-**Fix đã verify.**
-- ✅ Đối chiếu docs v2 chính thức (`ts.sdk.modelcontextprotocol.io/v2`).
-- ✅ Typecheck strict của package.
-- ✅ 13 test handler: `isError: true` khi path sai; `structuredContent` khớp `outputSchema`.
-- ✅ (bổ sung ở HW2-T4) MCP Inspector 2.20.0 `tools/list` thấy đủ 2 tool.
+Verify: typecheck, 13 test handler, MCP Inspector 2.20.0 `tools/list` thấy đủ 2 tool.
 
-## AF-02: AI SDK 7: tên trên slide là tên thật, ghi chú "lệch slide" mới là sai (EX3-T3)
+## AF-02: Gợi ý tên API của AI SDK 6 cho dự án dùng AI SDK 7 (EX3-T3)
+
+**Ngày:** 2026-12-13 · **Commit sửa:** EX `03f2aea`
 
 **Prompt.** "EX3-T3: agent/qaAgent.ts dùng ToolLoopAgent của ai sdk… tối đa 15 bước, applyPatch bắt buộc người dùng duyệt. Tên API thật trong ai sdk khác slide (isStepCount, toolApproval) thì dùng đúng và ghi chú."
 
-**Output sai.** Ghi chú trong `TASK_DECOMPOSITION.md` và nhiều bài viết bảo đổi sang `stopWhen: stepCountIs(15)` và `needsApproval: true` trên tool. Đó là API của **AI SDK 6**. Ở v7 đây là tên cũ, không nên dùng cho code mới (bản đầu của mục này ghi "sẽ lỗi import" là sai, xem AF-11). Tương tự, `MockLanguageModelV3`/`V1` là mock của v6/v4.
+**Code sai.** `TASK_DECOMPOSITION.md` và nhiều bài viết bảo đổi tên trên slide thành:
 
-**Root cause.** API đổi tên giữa major 6 và 7: `stepCountIs` → `isStepCount`, `needsApproval` trên tool → `toolApproval` trên agent. Các nguồn cũ không ghi rõ phiên bản.
+```ts
+stopWhen: stepCountIs(15)
+needsApproval: true // đặt trên tool
+```
 
-**Fix đã verify.**
-- `"ai": "^7.0.0"`, dùng `isStepCount(15)`, `toolApproval: { applyPatch: 'user-approval' }`, `MockLanguageModelV4` từ `ai/test`.
-- Kết quả có part `tool-approval-request` (`approvalId`, `isAutomatic`, `toolCall`). Gửi lại `{ role: 'tool', content: [{ type: 'tool-approval-response', approvalId, approved }] }`.
-- Trần 15 bước tính cho **cả phiên**: mỗi lượt resume tạo agent với phần ngân sách còn lại.
-- ✅ Đối chiếu ai-sdk.dev (Loop Control, Tool Approvals, Testing).
-- ✅ Typecheck.
-- ✅ 5/5 test vòng duyệt (dừng chờ duyệt và chưa ghi file; duyệt thì ghi; từ chối giữ nguyên; không có người duyệt thì từ chối; model không dừng bị cắt ở 15 bước) chạy với một `ai` giả mô phỏng hành vi trong docs.
-- ✅ (bổ sung ở HW2-T4) `npm test -w packages/mcp-audit-server` với `ai` 7.1.5 thật.
+**Nguyên nhân.** API đổi tên giữa major 6 và 7, các nguồn cũ không ghi phiên bản. Tên trên slide mới là tên của v7. (Bản đầu của mục này nói tên cũ "sẽ lỗi import", câu đó sai: xem AF-11.)
+
+**Cách sửa.** `"ai": "^7.0.0"`, `isStepCount(15)`, `toolApproval: { applyPatch: 'user-approval' }`, mock bằng `MockLanguageModelV4` từ `ai/test`. Trần 15 bước tính cho cả phiên, kể cả các lượt chạy lại sau khi duyệt.
+
+Verify: `npm test -w packages/mcp-audit-server` với `ai` 7.1.5 thật.
 
 ## AF-03: `check_env_leaks` báo nhầm `apps/api/.env` chưa bị ignore (EX3-T1)
 
+**Ngày:** 2026-12-13 · **Commit sửa:** EX `4d326c2`
+
 **Prompt.** "2 tool check_env_leaks (key cứng, link herokuapp, .env chưa bị ignore)…"
 
-**Output sai.** Bản đầu đọc `.gitignore` của **thư mục đang quét**. Quét `apps/api` thì không thấy `.gitignore` (nó ở gốc repo), nên báo `apps/api/.env` là "env-not-ignored" mức high, trong khi git thật vẫn ignore file này.
+**Code sai** (*dựng lại*).
 
-**Root cause.** Hiểu sai phạm vi `.gitignore`: rule ở gốc repo áp cho mọi đường dẫn tính từ gốc, không phải từ thư mục con.
+```ts
+const gitignore = await readFile(path.join(scanDir, '.gitignore'), 'utf8')
+```
 
-**Fix đã verify.** Luôn đọc `.gitignore` ở root audit (`MCP_AUDIT_ROOT`) và so khớp bằng đường dẫn tính từ root. Parser theo đúng ngữ nghĩa git (thư mục cha bị ignore thì `!` không cứu được file con).
-- ✅ Chạy trên repo thật, có `apps/api/.env` và `apps/web/.env.local`: 0 finding.
-- ✅ Kiểm 17 đường dẫn mẫu so với `.gitignore` gốc (`.env`, `.env.*`, `!.env.example`, `Claude outputs/`, …) cho kết quả khớp git.
+Quét `apps/api` thì không thấy `.gitignore` (nó ở gốc repo), nên báo `env-not-ignored` mức high dù git thật vẫn ignore.
+
+**Nguyên nhân.** Hiểu sai phạm vi: rule ở gốc repo áp cho mọi đường dẫn bên dưới.
+
+**Cách sửa.** Luôn đọc `.gitignore` ở root audit (`MCP_AUDIT_ROOT`), so khớp bằng đường dẫn tính từ root.
+
+Verify: repo thật có `apps/api/.env` và `apps/web/.env.local` → 0 finding; 17 đường dẫn mẫu cho kết quả khớp git.
 
 ## AF-04: Regex secret báo nhầm giá trị `autoComplete` (EX3-T1)
 
+**Ngày:** 2026-12-13 · **Commit sửa:** EX `4d326c2`
+
 **Prompt.** Như AF-03.
 
-**Output sai.** Quét `apps/web` báo `hardcoded-secret` ở `AuthDialog.tsx:195`. Dòng đó là `autoComplete={isLogin ? 'current-password' : 'new-password'}`: regex coi `password' : '…'` là "biến password gán chuỗi".
+**Code sai.** Dòng bị báo là `hardcoded-secret`:
 
-**Root cause.** Regex cho phép tên biến bắt đầu ở bất kỳ đâu, kể cả giữa một chuỗi (`current-password`).
+```tsx
+autoComplete={isLogin ? 'current-password' : 'new-password'}
+```
 
-**Fix đã verify.** Thêm `(?<![\w-])` trước tên biến, và bỏ qua giá trị là placeholder (`test`, `example`, `your-`, `pass`, ≤ 5 ký tự…).
-- ✅ Repo thật: 0 finding.
-- ✅ Bộ mẫu vẫn bắt được `API_SECRET = '…'`, key `"apiKey": "…"`, Mongo URI có mật khẩu thật, và bỏ qua `user:pass@` trong `.env.example`.
+Regex coi `password' : '…'` là "biến password gán chuỗi".
 
-## AF-05: Chính file test bị tool báo lộ key; test lỏng che lỗi (EX3-T2)
+**Nguyên nhân.** Regex cho tên biến bắt đầu ở bất kỳ đâu, kể cả giữa một chuỗi.
+
+**Cách sửa.** Thêm `(?<![\w-])` trước tên biến, bỏ qua giá trị placeholder.
+
+Verify: repo thật 0 finding; bộ mẫu vẫn bắt được secret viết cứng và Mongo URI có mật khẩu.
+
+## AF-05: File test tự bị báo lộ key, assertion lỏng che lỗi (EX3-T2)
+
+**Ngày:** 2026-12-13 · **Commit sửa:** EX `73cb9f7`
 
 **Prompt.** "EX3-T2: fixture có key giả + 1 <div onClick> để chứng minh tool bắt được (có test vitest)…"
 
-**Output sai.**
-1. Test "source thật không có secret" fail vì `test/envLeaks.test.ts` chứa nguyên chuỗi key giả (dùng để assert "không bị lộ").
-2. Comment trong fixture cũng nhắc nguyên key, nên tool báo 2 lần `aws-access-key` (dòng 2 và 3). Test dùng `expect.arrayContaining` nên không phát hiện; bảng kết quả Inspector trong docs ghi `high: 2` trong khi thực tế là 3.
+**Code sai** (*dựng lại*).
 
-**Root cause.** Dữ liệu test nằm trong vùng chính tool đó quét. Assertion "có chứa" thay vì "bằng đúng" nên không bắt được phần thừa.
+```ts
+expect(findings).toEqual(expect.arrayContaining([awsKey, herokuUrl])) // thừa finding vẫn qua
+```
 
-**Fix đã verify.** Ghép key lúc chạy (`['AKIA', …].join('')`), bỏ key khỏi comment fixture, đổi assertion sang `toEqual` trên đúng danh sách finding.
-- ✅ 13/13 test.
-- ✅ Gọi handler với đúng input như bảng Inspector cho fixture `high: 2, medium: 1`, khớp `docs/playwright-snapshot.md`.
+Test chứa nguyên chuỗi key giả nên chính nó bị quét ra. Comment trong fixture cũng nhắc lại key, tool đếm 3 trong khi tài liệu ghi 2.
+
+**Nguyên nhân.** Dữ liệu test nằm trong vùng tool quét; assertion "có chứa" thay vì "bằng đúng".
+
+**Cách sửa.** Ghép key lúc chạy (`['AKIA', …].join('')`), bỏ key khỏi comment, dùng `toEqual` trên đúng danh sách.
+
+Verify: 13/13 test, số liệu khớp `docs/playwright-snapshot.md`.
 
 ## AF-06: CLI agent thoát mã 13 khi stdin là pipe (EX3-T3)
 
+**Ngày:** 2026-12-13 · **Commit sửa:** EX `03f2aea`
+
 **Prompt.** Như AF-02 ("applyPatch bắt buộc người dùng duyệt").
 
-**Output sai.**
-- `echo y | npm run agent:mock`: `ERR_USE_AFTER_CLOSE: readline was closed`.
-- Không có stdin (CI): `Warning: Detected unsettled top-level await`, exit 13.
+**Code sai** (*dựng lại*).
 
-**Root cause.** Readline được tạo lúc khởi động và giữ suốt phiên. Stdin dạng pipe bị đọc hết, đóng trước khi agent kịp hỏi, và `rl.question` không reject khi stdin đóng.
+```ts
+const rl = createInterface({ input: stdin, output: stdout }) // tạo lúc khởi động
+// … agent chạy vài giây …
+const answer = await rl.question('Duyệt? ') // stdin dạng pipe đã đóng từ trước
+```
 
-**Fix đã verify.** Tạo readline đúng lúc hỏi. Nghe thêm sự kiện `close`: stdin đóng thì coi là **từ chối**, không bao giờ tự duyệt.
-- ✅ `y` → `1/1 patch được duyệt`.
-- ✅ `n` → `0/1`.
-- ✅ `< /dev/null` → `0/1`, exit 0.
+`echo y | npm run agent:mock` → `ERR_USE_AFTER_CLOSE`; không có stdin → exit 13.
 
-## AF-07: Vitest không cài được nên AI chạy test bằng shim (EX1-T4, EX2-T3/T4, EX3)
+**Nguyên nhân.** Pipe bị đọc hết và đóng trước khi agent hỏi, `rl.question` không reject khi stdin đóng.
 
-**Prompt.** "EX1-T4: … tách phần merge ra hàm thuần rồi viết test vitest cho vụ trùng _id với payload sai". Sau đó là các task có test ở EX2/EX3.
+**Cách sửa.** Tạo readline đúng lúc hỏi; stdin đóng thì coi là từ chối. (Cách này chỉ đúng khi có một câu hỏi: xem AF-14.)
 
-**Output sai.** Môi trường của AI không có mạng npm. AI báo "test qua" dựa trên **shim tự viết** giả lập `describe`/`it`/`expect`, không phải Vitest. Shim còn có bug riêng gây kết quả sai:
-- `beforeEach` bị chạy như `afterEach` → báo 3/4 test `applyPatch` fail giả.
-- Stub `it.each` sai kiểu → lỗi TypeScript giả.
-- Thiếu `toHaveBeenCalledWith`.
+Verify: `y` → 1/1, `n` → 0/1, `< /dev/null` → 0/1 và exit 0.
 
-Ngược lại, shim cũng có thể cho qua những gì Vitest thật đánh trượt (ví dụ ngữ nghĩa `not.toThrow(chuỗi)`).
+## AF-07: Báo "test qua" dựa trên shim, không phải Vitest (EX1-T4, EX2-T3/T4, EX3)
 
-**Root cause.** Sandbox không cài được package; "giả lập framework test" không tương đương chạy framework thật.
+**Ngày:** 2026-12-13 · **Commit sửa:** không có commit riêng, đây là lỗi quy trình
 
-**Fix đã verify.** Mọi lần báo kết quả đều ghi rõ "chạy bằng shim". Khối lệnh commit luôn chạy `npm test` thật **trước** `git add`. Test dùng cú pháp chuẩn Vitest; tránh matcher có ngữ nghĩa mơ hồ (đổi `not.toThrow('x')` sang bắt message rồi `not.toContain`).
-- ✅ EX1-T4 đã chạy Vitest thật trên máy (có `apps/web/node_modules/.vite/vitest/…/results.json`).
-- ✅ (bổ sung ở HW2-T4) `npm test` ở gốc repo chạy bằng Vitest 3.2.7 thật, gồm cả test của EX2/EX3.
+**Prompt.** "EX1-T4: … tách phần merge ra hàm thuần rồi viết test vitest cho vụ trùng _id với payload sai", rồi các task có test ở EX2/EX3.
+
+**Code sai** (*dựng lại*). AI tự viết bản giả của framework test:
+
+```ts
+const beforeEach = (fn) => afterHooks.push(fn) // chạy sai thời điểm → báo 3/4 test fail giả
+```
+
+**Nguyên nhân.** Môi trường của AI lúc đó không cài được package npm. Giả lập framework test không tương đương chạy framework thật, có thể cho qua lỗi thật.
+
+**Cách sửa.** Ghi rõ khi kết quả chưa chạy bằng công cụ thật; khối lệnh commit luôn chạy `npm test` trước `git add`.
+
+Verify: từ HW2, `npm test` ở gốc repo chạy bằng Vitest 3.2.7 thật, gồm cả test của EX1–EX3.
 
 ## AF-08: `firebase.ts` throw ở module level → trắng trang (EX1-T2)
 
+**Ngày:** 2026-12-13 · **Commit sửa:** EX `16abb0a`
+
 **Prompt.** "EX1-T2: lib/firebase.ts bản modular, hook useAuthUser…"
 
-**Output sai.** `firebase.ts` validate env rồi `throw new Error('Thiếu cấu hình Firebase…')` ngay khi import. Module này được import trước khi React render, nên thiếu `apps/web/.env.local` (máy mới clone, CI) làm **cả trang trắng**, không chỉ phần đăng nhập.
+**Code sai** (*dựng lại*).
 
-Tái hiện trên HEAD `feat(ex2-t4)`, build không có biến `VITE_FIREBASE_*`: `#root` rỗng, `pageerror: Thiếu cấu hình Firebase trong apps/web/.env.local: VITE_FIREBASE_API_KEY, …`.
+```ts
+if (!envResult.success) throw new Error('Thiếu cấu hình Firebase trong apps/web/.env.local: …')
+```
 
-**Root cause.** Coi "fail fast" ở server và ở client như nhau. Ở client, throw lúc import không có chỗ nào bắt và chặn toàn bộ cây React.
+Module này được import trước khi React render, nên máy không có `.env.local` (mới clone, CI) thấy trang trắng.
 
-**Fix đã verify.**
-- `firebase.ts` không throw nữa: export `auth: Auth | null` và `firebaseConfigError`.
-- `useAuthUser` có trạng thái `unavailable`; header hiện "Đăng nhập chưa được cấu hình"; các hàm đăng nhập ném `FirebaseConfigError` có thông báo rõ.
-- ✅ Cùng build không env: feed render đủ, 0 `pageerror`, 0 nút thiếu tên.
-- ✅ `tests/e2e/feed.spec.ts` **qua** trên bản sửa và **trượt** trên bản cũ (không thấy heading `Evidence Feed`).
-- CI chạy e2e không có `.env.local` nên lỗi này không quay lại được.
+**Nguyên nhân.** Coi "fail fast" ở server và client như nhau. Ở client, throw lúc import chặn toàn bộ cây React.
 
-## AF-09: Tên biến env server trong hướng dẫn lệch code (EX2-T1/T2)
+**Cách sửa.** Export `auth: Auth | null` và `firebaseConfigError`; UI hiện "Đăng nhập chưa được cấu hình".
+
+Verify: `tests/e2e/feed.spec.ts` qua trên bản sửa, trượt trên bản cũ. CI chạy không có `.env.local` nên lỗi không quay lại được.
+
+## AF-09: Tên biến env trong hướng dẫn lệch code (EX2-T1/T2)
+
+**Ngày:** 2026-12-13 · **Commit sửa:** EX `16abb0a`
 
 **Prompt.** "EX2-T1: … POST phải qua verifyFirebaseToken (firebase-admin, key đọc từ env)…", kèm hướng dẫn tạo `apps/api/.env`.
 
-**Output sai.**
-- Hướng dẫn dùng `CLIENT_ORIGIN`, còn code đọc `CORS_ORIGIN`.
-- Service account được mô tả theo kiểu một file JSON / `GOOGLE_APPLICATION_CREDENTIALS`, còn code đọc 3 biến `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`.
-- `.env.example` ghi cổng 4000, trong khi frontend gọi `VITE_API_URL=http://localhost:5000`.
-- Nguy hiểm nhất: `CORS_ORIGIN` có giá trị mặc định, nên đặt `CLIENT_ORIGIN` thì server **lặng lẽ bỏ qua**, không báo gì.
+**Code sai.** Hướng dẫn bảo đặt các biến mà code không đọc:
 
-**Root cause.** Hướng dẫn viết từ trí nhớ/quy ước phổ biến thay vì đọc `apps/api/src/config/env.ts` (nguồn sự thật). Schema có default che mất lỗi đặt sai tên.
+```dotenv
+CLIENT_ORIGIN=…                    # code đọc CORS_ORIGIN
+GOOGLE_APPLICATION_CREDENTIALS=…   # code đọc 3 biến FIREBASE_*
+PORT=4000                          # web gọi http://localhost:5000
+```
 
-**Fix đã verify.**
-- `env.ts` tách thành `parseServerEnv()` và phát hiện tên cũ (`CLIENT_ORIGIN`, `FIREBASE_SERVICE_ACCOUNT*`, `GOOGLE_APPLICATION_CREDENTIALS`), báo lỗi "đổi thành …". Lỗi chỉ liệt kê tên biến, không in giá trị.
-- `.env.example` đồng bộ `PORT=5000`, ghi chú `CORS_ORIGIN`; `AGENTS.md` có mục Env.
-- ✅ 4 test `apps/api/src/config/env.test.ts`, gồm: đặt `CLIENT_ORIGIN` thì throw có chữ `đổi thành CORS_ORIGIN`; message không chứa giá trị secret.
+Vì `CORS_ORIGIN` có mặc định, server lặng lẽ bỏ qua `CLIENT_ORIGIN`.
+
+**Nguyên nhân.** Viết theo quy ước phổ biến thay vì đọc `apps/api/src/config/env.ts`.
+
+**Cách sửa.** `parseServerEnv()` phát hiện tên cũ và báo "đổi thành …", chỉ in tên biến.
+
+Verify: 4 test ở `apps/api/src/config/env.test.ts`, gồm test message không chứa giá trị secret.
 
 ## AF-10: `page.accessibility.snapshot()` không còn trong Playwright (HW2-T2)
 
-**Prompt.** Yêu cầu tool `audit_wcag_route` đọc accessibility tree của trang, theo slide 31: `await page.accessibility.snapshot()`.
+**Ngày:** 2026-12-23 · **Commit sửa:** HW `469fa3e`
 
-**Output sai.** Chép code slide vào Playwright 1.66 thì `page.accessibility` là `undefined`, gọi `.snapshot()` ném `TypeError`.
+**Prompt.** Yêu cầu tool `audit_wcag_route` đọc accessibility tree của trang, theo slide 31.
 
-**Root cause.** API này bị đánh dấu deprecated nhiều phiên bản rồi gỡ hẳn. Slide và phần lớn code mẫu viết cho bản cũ.
+**Code sai.**
 
-**Fix đã verify.** `src/lib/a11ySnapshot.ts` gọi thẳng CDP `Accessibility.getFullAXTree`. Không dùng `locator.ariaSnapshot()` vì kết quả của nó không cho biết tên lấy từ label hay chỉ từ placeholder, mà tool cần phân biệt hai trường hợp này. Đổi lại, tool chỉ chạy được trên Chromium.
-- ✅ Test trên Chromium thật: `broken.html` ra đúng 7 vi phạm, đúng phần tử và thứ tự; `clean.html` ra 0.
+```ts
+await page.accessibility.snapshot() // TypeError: page.accessibility là undefined ở Playwright 1.66
+```
 
-## AF-11: AI SDK 7: slide đúng, chính nhật ký này sai (HW2-T3)
+**Nguyên nhân.** API bị deprecated rồi gỡ hẳn. Slide và phần lớn code mẫu viết cho bản cũ.
+
+**Cách sửa.** `src/lib/a11ySnapshot.ts` gọi CDP `Accessibility.getFullAXTree`. Không dùng `locator.ariaSnapshot()` vì nó không cho biết tên lấy từ label hay chỉ từ placeholder. Đổi lại, tool chỉ chạy trên Chromium.
+
+Verify: Chromium thật, `broken.html` ra đúng 7 vi phạm, `clean.html` ra 0.
+
+## AF-11: Nhật ký ghi suy luận thành sự thật; stub `ai` sai kiểu (HW2-T3)
+
+**Ngày:** 2026-12-23 · **Commit sửa:** EX `ff8c326` (kiểu `stoppedBy`), HW `7929186` (nội dung AF-02)
 
 **Prompt.** "qaAgent trong packages/mcp-dev-agent dùng ToolLoopAgent ai sdk với 3 tool, tối đa 15 bước, propose_a11y_patch bắt buộc duyệt (tên API thật khác slide như isStepCount, toolApproval thì dùng đúng và ghi chú)."
 
-**Output sai.**
-1. AF-02 khẳng định dùng `stepCountIs`/`needsApproval` với `ai@7` "sẽ lỗi import". Thực tế `ai` 7.1.5 vẫn export `stepCountIs` làm alias của `isStepCount`, và `needsApproval` chỉ deprecated.
-2. Stub `ai` do AI tự viết ở EX3 khai `result.stoppedBy` là bắt buộc. Kiểu thật là tuỳ chọn, nên code qua typecheck với stub nhưng lỗi với package thật.
+**Code sai** (*dựng lại*). Stub AI tự viết ở EX3:
 
-**Root cause.** Ở EX3 không cài được `ai` nên AI suy luận từ docs, rồi ghi suy luận như sự thật đã kiểm.
+```ts
+type Result = { stoppedBy: StoppedBy } // kiểu thật: stoppedBy?: …
+```
 
-**Đối chiếu với slide** (đọc từ `.d.ts` của `ai` 7.1.5):
+Code qua typecheck với stub nhưng lỗi với package thật. AF-02 cũng khẳng định `stepCountIs` "sẽ lỗi import"; thực tế `ai` 7.1.5 vẫn export nó làm alias của `isStepCount`, còn `needsApproval` chỉ deprecated.
 
-| Slide | `ai` 7.1.5 |
-|---|---|
-| `ToolLoopAgent` | Đúng tên |
-| `stopWhen: isStepCount(15)` | Đúng tên; `stepCountIs` là alias cũ |
-| Tool ghi file phải chờ duyệt | `toolApproval: { propose_a11y_patch: 'user-approval' }` trên agent |
+**Nguyên nhân.** Không cài được `ai` nên AI suy luận từ docs, rồi ghi như đã kiểm.
 
-**Fix đã verify.** Cài `ai` thật, bỏ stub, sửa câu sai ở AF-02.
-- ✅ `test/qaAgent.test.ts` chạy `ai` 7.1.5 thật với `MockLanguageModelV4`: từ chối thì file không đổi, duyệt thì file bằng đúng kết quả áp diff, model lặp mãi bị cắt ở 15 bước.
+**Cách sửa.** Cài `ai` thật, bỏ stub, đọc tên từ `.d.ts`: `ToolLoopAgent`, `isStepCount(15)`, `toolApproval` đều đúng như slide.
 
-## AF-12: MCP SDK v2: hỏi người dùng bằng `inputRequired`, không phải `elicitInput` (HW2-T3)
+Verify: `test/qaAgent.test.ts` chạy `ai` 7.1.5 thật.
+
+## AF-12: `elicitInput` đã deprecated trong MCP SDK v2 (HW2-T3)
+
+**Ngày:** 2026-12-23 · **Commit sửa:** HW `e9dba0a`
 
 **Prompt.** "HW2-T3: tool propose_a11y_patch readOnlyHint false… chỉ ghi file khi người dùng duyệt."
 
-**Output sai.** Cách quen tay là `await ctx.mcpReq.elicitInput(...)` ngay trong handler. Trong SDK v2 hàm này đã deprecated và ném lỗi với client dùng giao thức 2026-07-28.
+**Code sai** (*dựng lại*).
 
-**Root cause.** Giao thức mới bỏ việc server gọi ngược client giữa chừng. Server trả `input_required`, client hỏi người dùng rồi gọi lại tool kèm câu trả lời.
+```ts
+const answer = await ctx.mcpReq.elicitInput({ … }) // ném lỗi với client dùng giao thức 2026-07-28
+```
 
-**Fix đã verify.** Trả `inputRequired({ requestState, inputRequests })`, đọc lại bằng `acceptedContent(...)`. SDK tự chuyển thành `elicitation/create` cho client cũ. Vì tool chạy lại từ đầu sau khi duyệt, diff được tính lại và so với diff đã xem trước khi ghi.
-- ✅ Inspector 2.20.0, cả `--protocol-era legacy` và `modern`: duyệt thì file được ghi.
-- ✅ `test/stdio.test.ts`: từ chối, đóng hộp thoại, câu trả lời sai dạng, source đổi giữa chừng, client không hỗ trợ hỏi → file không đổi.
+**Nguyên nhân.** Giao thức mới bỏ việc server gọi ngược client giữa chừng: server trả `input_required`, client hỏi người dùng rồi gọi lại tool.
+
+**Cách sửa.** Trả `inputRequired({ requestState, inputRequests })`, đọc lại bằng `acceptedContent(...)`. Tool chạy lại từ đầu sau khi duyệt, nên diff được tính lại và so với diff đã xem trước khi ghi.
+
+Verify: Inspector 2.20.0 ở cả hai giao thức; `test/stdio.test.ts` phủ từ chối, đóng hộp thoại, trả lời sai dạng, source đổi giữa chừng.
 
 ## AF-13: Trang trắng được báo "0 vi phạm" (HW2-T2, phát hiện ở HW2-T4)
 
+**Ngày:** 2026-12-23 · **Commit sửa:** HW `7929186`
+
 **Prompt.** Yêu cầu tool `audit_wcag_route` ở HW2-T2.
 
-**Output sai.** Chạy fixture `a11y-app` bằng `npx vite` rồi gọi tool qua Inspector: `violationCount: 0`, dù trang có 3 lỗi. App crash với `React is not defined`, `#root` rỗng, nhưng HTTP vẫn là 200.
+**Code sai.**
 
-**Root cause.** Tool chỉ loại trang trả HTTP lỗi, quên rằng SPA hỏng vẫn trả 200. Fixture lại thiếu cấu hình JSX nên chỉ chạy được trong test, nơi cấu hình được truyền riêng.
+```ts
+const violations = parseA11ySnapshot(await captureA11yTree(page))
+return { violationCount: violations.length, violations }
+```
 
-**Fix đã verify.** Trang không có chữ, không có phần tử cần kiểm và không có ảnh/iframe thì trả `isError` kèm lỗi JS đầu tiên. Thêm `tsconfig.json` cho fixture.
-- ✅ Test mới: `crash.html` → `isError` có `React is not defined`; `text-only.html` vẫn là 0 vi phạm.
-- ✅ Gọi lại qua Inspector: đúng 3 vi phạm.
+App crash với `React is not defined`, `#root` rỗng, HTTP vẫn 200 → `violationCount: 0` dù trang có 3 lỗi.
+
+**Nguyên nhân.** Tool chỉ loại trang trả HTTP lỗi, quên rằng SPA hỏng vẫn trả 200.
+
+**Cách sửa.** Trang không có chữ, phần tử cần kiểm, ảnh hay iframe thì trả `isError` kèm lỗi JS đầu tiên.
+
+Verify: `crash.html` → `isError`; `text-only.html` vẫn là 0; gọi lại qua Inspector ra đúng 3 vi phạm.
 
 ## AF-14: CLI mất câu trả lời khi hỏi duyệt nhiều patch (HW2-T3)
 
+**Ngày:** 2026-12-23 · **Commit sửa:** HW `e9dba0a`
+
 **Prompt.** Như AF-11.
 
-**Output sai.** Chép cách của AF-06 (tạo readline mới mỗi lần hỏi). Với 2 patch và stdin là pipe `y`, `y`, câu trả lời thứ hai biến mất và CLI treo.
+**Code sai** (*dựng lại*). Chép cách của AF-06:
 
-**Root cause.** Readline đầu tiên đã đọc cả hai dòng vào bộ đệm rồi bị đóng. Cách của AF-06 chỉ đúng khi phiên có một câu hỏi.
+```ts
+async function askApproval() {
+  const rl = createInterface({ input: stdin }) // mỗi câu hỏi một readline mới
+  try { return await rl.question('…') } finally { rl.close() }
+}
+```
 
-**Fix đã verify.** Một readline cho cả phiên, đọc từng dòng bằng async iterator; hết stdin thì coi là từ chối.
-- ✅ `y,y` → 2/2 · `n,y` → 1/2 · `y` → 1/2 · không có stdin → 0/2, đều thoát mã 0.
+Hai patch, stdin là pipe `y`, `y`: câu thứ hai biến mất và CLI treo.
+
+**Nguyên nhân.** Readline đầu đã đọc cả hai dòng vào bộ đệm rồi bị đóng.
+
+**Cách sửa.** Một readline cho cả phiên, đọc bằng async iterator; hết stdin thì coi là từ chối.
+
+Verify: `y,y` → 2/2, `n,y` → 1/2, `y` → 1/2, không có stdin → 0/2, đều thoát mã 0.
+
+## AF-15: `Sentry.setMeasurement` theo slide 32 không gửi được số nào (HW3-T3)
+
+**Ngày:** 2026-12-23 · **Commit sửa:** HW `<điền hash hw3-t3>`
+
+**Prompt.** "HW3-T3: src/lib/observability.ts: @sentry/react init với browserTracingIntegration… đo LCP, INP, CLS bằng web-vitals rồi Sentry.setMeasurement."
+
+**Code sai.** Slide 32:
+
+```ts
+export function trackCoreWebVitals(metric: { name: string; value: number }) {
+  Sentry.setMeasurement(metric.name, metric.value, 'millisecond')
+}
+```
+
+Không báo lỗi, không cảnh báo, nhưng Sentry không nhận được LCP, INP hay CLS.
+
+**Nguyên nhân.** Ba lỗi chồng nhau:
+1. `setMeasurement` chỉ gắn số vào span đang chạy. LCP/CLS chốt lúc rời trang, INP sau thao tác, khi span pageload đã đóng.
+2. `@sentry/react` 11 mặc định `traceLifecycle: 'stream'`. Chế độ này không đưa measurement vào dữ liệu gửi đi.
+3. CLS là tỉ lệ, không phải mili giây.
+
+**Cách sửa.** Mỗi chỉ số một transaction ngắn (`startSpan` với `forceTransaction: true`), đặt `traceLifecycle: 'static'`, CLS dùng đơn vị `none`. Tắt thêm `dataCollection`, vì v11 mặc định thu cả body và cookie.
+
+Verify: `tests/e2e/observability.spec.ts` đọc envelope gửi đi trên Chromium thật. Test qua với bản sửa; trượt khi gọi `setMeasurement` trần, và trượt khi bỏ `traceLifecycle: 'static'`.
+
+## AF-16: Badge thiếu tương phản, lint và MCP audit đều không bắt (HW3-T2)
+
+**Ngày:** 2026-12-23 · **Commit sửa:** HW `<điền hash hw3-t2>`
+
+**Prompt.** "HW3-T2: tab "Man Dan FC Tracker"… a11y đủ để lighthouse >= 95."
+
+**Code sai.** CSS của feed từ EX1:
+
+```css
+.badge { background: #16a34a; color: #fff; font-size: 0.7rem; } /* 3.29:1, cần 4.5:1 */
+```
+
+**Nguyên nhân.** jsx-a11y chỉ đọc JSX, `audit_wcag_route` chỉ xét tên và heading. Không công cụ nào trong repo đo màu, nên "a11y sạch" bị hiểu rộng hơn thực tế.
+
+**Cách sửa.** Nền `#15803d`.
+
+Verify: Lighthouse a11y trên bản build: feed 96 → 100, tracker 100.
+
+## AF-17: `npm start` của API không chạy được trên Render (EX2-T1, phát hiện ở HW3-T4)
+
+**Ngày:** 2026-12-23 · **Commit sửa:** HW `<điền hash hw3-t4>`
+
+**Prompt.** "HW3-T4: README.md: … deploy web lên vercel và api lên render (env set ở đâu, CORS, firebase authorized domains, service account qua env)."
+
+**Code sai.** `apps/api/package.json`:
+
+```json
+"start": "node --env-file=.env dist/index.js"
+```
+
+Render cấp env qua biến môi trường, không có file `.env` → `node: .env: not found`, service dừng ngay.
+
+**Nguyên nhân.** Script viết cho máy local rồi mặc nhiên coi là lệnh production.
+
+**Cách sửa.** Giữ script cho local; README dùng Start Command `node apps/api/dist/index.js`.
+
+Verify: clone sạch, `NODE_ENV=production`, build rồi chạy lệnh đó: server đọc env từ môi trường (dừng ở bước validate vì chưa có env). Chưa deploy thật lên Render.
