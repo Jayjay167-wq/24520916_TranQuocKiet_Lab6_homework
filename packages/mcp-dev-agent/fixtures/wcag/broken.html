@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- FIXTURE CỐ Ý SAI cho audit_wcag_route (HW2-T2): đúng 7 vi phạm, đánh số V1–V7 theo thứ tự đọc. -->
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Fixture WCAG lỗi</title>
+  </head>
+  <body>
+    <h1>Trang có lỗi</h1>
+    <!-- V1: nút chỉ có icon bị ẩn -->
+    <button type="button" id="v1"><span aria-hidden="true">♥</span></button>
+
+    <!-- V2: h1 → h3 -->
+    <h3 id="v2">Nhảy cấp</h3>
+
+    <form>
+      <!-- V3: chữ đứng cạnh nhưng không nối bằng label -->
+      Email <input type="email" id="v3" />
+      <!-- V4: chỉ có placeholder -->
+      <input type="text" id="v4" placeholder="Họ tên" />
+      <!-- V5: tên "Choose File" do trình duyệt đặt -->
+      <input type="file" id="v5" />
+      <!-- V6 -->
+      <input type="date" id="v6" />
+    </form>
+
+    <!-- V7: chỉ xuất hiện sau khi JavaScript render, đọc HTML tĩnh sẽ không thấy -->
+    <div id="root"></div>
+    <script>
+      setTimeout(() => {
+        document.getElementById('root').innerHTML = '<div role="button" tabindex="0" id="v7"></div>'
+      }, 100)
+    </script>
+
+    <!-- Không tính: phần tử ẩn với screen reader -->
+    <button type="button" hidden></button>
+    <div style="display: none"><input type="text" /></div>
+  </body>
+</html>

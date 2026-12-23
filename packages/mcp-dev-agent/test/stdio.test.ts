@@ -62,6 +62,11 @@ describe('server stdio', () => {
           annotations: expect.objectContaining({ readOnlyHint: true }),
           outputSchema: expect.objectContaining({ type: 'object' }),
         }),
+        expect.objectContaining({
+          name: 'audit_wcag_route',
+          annotations: expect.objectContaining({ readOnlyHint: true }),
+          outputSchema: expect.objectContaining({ required: ['violationCount', 'violations'] }),
+        }),
       ]),
     )
 

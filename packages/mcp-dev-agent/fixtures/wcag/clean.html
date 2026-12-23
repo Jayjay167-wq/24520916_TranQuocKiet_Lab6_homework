@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- Bản đúng của broken.html: cùng loại phần tử, 0 vi phạm. -->
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Fixture WCAG đúng</title>
+  </head>
+  <body>
+    <h1>Trang đúng</h1>
+    <button type="button" aria-label="Thích"><span aria-hidden="true">♥</span></button>
+    <h2>Mục</h2>
+    <h3>Mục con</h3>
+    <h2>Mục kế, đi lên cấp là hợp lệ</h2>
+    <form>
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="ban@example.com" />
+      <label>Họ tên <input type="text" /></label>
+      <label for="file">Ảnh</label>
+      <input type="file" id="file" />
+      <input type="date" aria-label="Ngày" />
+      <button>Gửi</button>
+    </form>
+  </body>
+</html>
