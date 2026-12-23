@@ -1,9 +1,12 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import type { Story } from '../types/post.ts'
 
-type StoriesCarouselProps = {
-  stories: readonly Story[]
-  onOpenStory?: (story: Story) => void
+type StoryItem = Pick<Story, '_id' | 'username' | 'seen'>
+
+type StoriesCarouselProps<T extends StoryItem> = {
+  stories: readonly T[]
+  heading?: string
+  onOpenStory?: (story: T) => void
 }
 
 function prefersReducedMotion(): boolean {
@@ -17,7 +20,11 @@ function prefersReducedMotion(): boolean {
  * - Nút "Story trước/sau" giữ focus tại chỗ và báo story hiện tại qua role="status".
  * Track cuộn ngang bằng CSS scroll-snap, không tự chạy (không cần nút tạm dừng theo WCAG 2.2.2).
  */
-export function StoriesCarousel({ stories, onOpenStory }: StoriesCarouselProps) {
+export function StoriesCarousel<T extends StoryItem>({
+  stories,
+  heading = 'Stories',
+  onOpenStory,
+}: StoriesCarouselProps<T>) {
   const baseId = useId()
   const ids = { heading: `${baseId}-heading`, track: `${baseId}-track`, hint: `${baseId}-hint` }
   const [activeIndex, setActiveIndex] = useState(0)
@@ -60,7 +67,7 @@ export function StoriesCarousel({ stories, onOpenStory }: StoriesCarouselProps) 
   return (
     <section className="stories" aria-roledescription="carousel" aria-labelledby={ids.heading}>
       <div className="stories-header">
-        <h2 id={ids.heading}>Stories</h2>
+        <h2 id={ids.heading}>{heading}</h2>
         {count > 1 && (
           <div className="stories-controls">
             <button type="button" aria-controls={ids.track} aria-label="Story trước" onClick={() => step(-1)}>

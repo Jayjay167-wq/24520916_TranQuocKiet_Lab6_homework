@@ -302,7 +302,7 @@ button:disabled {
 .badge {
   padding: 0.05rem 0.5rem;
   border-radius: 999px;
-  background: #16a34a;
+  background: #15803d;
   color: #fff;
   font-size: 0.7rem;
   font-weight: 600;
@@ -408,4 +408,18 @@ button:disabled {
 .post-actions button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Tab chính (HW3-T2) */
+.app-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.app-tabs button[aria-selected='true'] {
+  border-color: currentColor;
+  box-shadow: inset 0 -3px 0 currentColor;
+  font-weight: 700;
 }

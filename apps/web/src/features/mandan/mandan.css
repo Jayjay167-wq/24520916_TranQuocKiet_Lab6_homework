@@ -1,0 +1,159 @@
+.streak-counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.streak-number {
+  font-size: 4rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.streak h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.recent-matches {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-matches time {
+  white-space: nowrap;
+}
+
+.result {
+  display: inline-block;
+  min-width: 3.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.result--loss {
+  border-width: 2px;
+}
+
+.gaps {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.gaps > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.gaps dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.standings {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.standings caption {
+  padding-bottom: 0.5rem;
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+.standings th,
+.standings td {
+  padding: 0.5rem 0.25rem;
+  text-align: end;
+}
+
+.standings th[scope='row'],
+.standings :is(th, td):nth-child(-n + 2) {
+  text-align: start;
+}
+
+.standings th[scope='row'] {
+  font-weight: 400;
+}
+
+.standings tbody tr {
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.standings .standings-cutoff {
+  border-top: 2px dashed currentColor;
+}
+
+.standings .standings-second-last {
+  background: light-dark(#fef3c7, #422006);
+  outline: 2px solid light-dark(#92400e, #fcd34d);
+  outline-offset: -2px;
+}
+
+.standings .standings-current th[scope='row'] {
+  font-weight: 700;
+}
+
+.standings-tag {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  padding: 0 0.5rem;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: light-dark(#92400e, #fcd34d);
+  color: light-dark(#fff, #1c1917);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.standings-tag--plain {
+  background: none;
+  box-shadow: inset 0 0 0 1px currentColor;
+  color: inherit;
+  font-weight: 400;
+}
+
+.fan-reaction {
+  margin: 0;
+}
+
+.fan-reaction blockquote {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.fan-reaction figcaption {
+  font-size: 0.875rem;
+}
+
+/* Từ 320px không phải cuộn ngang (WCAG 1.4.10). */
+@media (max-width: 28rem) {
+  .standings {
+    font-size: 0.875rem;
+  }
+
+  .standings th,
+  .standings td {
+    padding-inline: 0.125rem;
+  }
+
+  .standings-tag {
+    display: block;
+    width: fit-content;
+    margin-inline-start: 0;
+  }
+}
