@@ -1,5 +1,5 @@
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server'
-import { chromium } from 'playwright'
+import { chromium, type Page } from 'playwright'
 import { z } from 'zod'
 import { AuditInputError } from '../../../mcp-audit-server/src/lib/paths.js'
 import { errorResult, successResult } from '../../../mcp-audit-server/src/tools/result.js'
@@ -91,6 +91,11 @@ function firstLine(error: unknown): string {
   return (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? ''
 }
 
+async function isBlank(page: Page): Promise<boolean> {
+  if ((await page.locator('body').innerText()).trim() !== '') return false
+  return (await page.locator('img, svg, canvas, video, iframe').count()) === 0
+}
+
 export async function auditWcagRoute(url: string): Promise<z.infer<typeof AuditWcagRouteOutputSchema>> {
   const browser = await chromium.launch({ headless: true }).catch((error: unknown) => {
     if (/Executable doesn't exist/.test(String(error))) {
@@ -100,6 +105,8 @@ export async function auditWcagRoute(url: string): Promise<z.infer<typeof AuditW
   })
   try {
     const page = await browser.newPage()
+    const pageErrors: string[] = []
+    page.on('pageerror', (error) => pageErrors.push(firstLine(error)))
     const response = await page.goto(url, { waitUntil: 'load', timeout: NAVIGATION_TIMEOUT_MS }).catch((error: unknown) => {
       throw new AuditInputError(`Không mở được ${url}: ${firstLine(error)}`)
     })
@@ -108,7 +115,12 @@ export async function auditWcagRoute(url: string): Promise<z.infer<typeof AuditW
     // SPA render sau khi load; trang giữ kết nối mãi thì audit với những gì đã có.
     await page.waitForLoadState('networkidle', { timeout: SETTLE_TIMEOUT_MS }).catch(() => {})
 
-    const violations = parseA11ySnapshot(await captureA11yTree(page))
+    const nodes = await captureA11yTree(page)
+    // App crash lúc render để lại trang trắng: không có gì để audit, khác với "không có vi phạm".
+    if (nodes.length === 0 && (await isBlank(page))) {
+      throw new AuditInputError(`${url} render ra trang trắng, không có gì để audit. Lỗi JS: ${pageErrors[0] ?? 'không có'}`)
+    }
+    const violations = parseA11ySnapshot(nodes)
     return { violationCount: violations.length, violations }
   } finally {
     await browser.close()

@@ -52,6 +52,18 @@ describe('audit_wcag_route trên Chromium thật', () => {
     expect(result.content).toEqual([{ type: 'text', text: expect.stringContaining('HTTP 404') }])
   })
 
+  it('app crash lúc render → isError kèm lỗi JS, không trả "0 vi phạm" sai', async () => {
+    const result = await runAuditWcagRoute({ url: `${baseUrl}/crash.html` })
+    expect(result.isError).toBe(true)
+    expect(result.structuredContent).toBeUndefined()
+    expect(result.content).toEqual([{ type: 'text', text: expect.stringMatching(/trang trắng.*React is not defined/) }])
+  })
+
+  it('trang chỉ có chữ, không có nút hay ô nhập → vẫn là 0 vi phạm', async () => {
+    const result = await runAuditWcagRoute({ url: `${baseUrl}/text-only.html` })
+    expect(result.structuredContent).toEqual({ violationCount: 0, violations: [] })
+  })
+
   it('server không chạy → isError', async () => {
     const result = await runAuditWcagRoute({ url: 'http://127.0.0.1:1/' })
     expect(result.isError).toBe(true)

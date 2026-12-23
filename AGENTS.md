@@ -10,6 +10,7 @@ MSSV 24520916 · Monorepo npm workspaces (`apps/*`, `packages/*`). File này là
 | `apps/api` | Express 5 (async handler không cần try/catch), TypeScript strict NodeNext, Mongoose 8 + change stream, firebase-admin, Pusher, multer ≥ 2.3 (memoryStorage), Vitest + supertest |
 | Media | Cloudinary **signed direct upload**: client xin chữ ký ở `POST /api/v2/media/sign`, rồi upload thẳng bằng `XMLHttpRequest` + `FormData` native |
 | `packages/mcp-audit-server` | MCP SDK v2 (`@modelcontextprotocol/server`, `registerTool`, `serveStdio`), tool `check_env_leaks` + `audit_wcag_buttons`; QA agent dùng AI SDK 7 (`ToolLoopAgent`, `isStepCount(15)`, `toolApproval`) |
+| `packages/mcp-dev-agent` | Cùng SDK, 3 tool `scan_env_secrets`, `audit_wcag_route` (Chromium thật qua Playwright), `propose_a11y_patch`; dev agent AI SDK 7. Dùng lại code của `mcp-audit-server` bằng import tương đối |
 | Chất lượng | ESLint 9 flat config (typescript-eslint, jsx-a11y, react-hooks), Playwright e2e, GitHub Actions |
 
 ## Cấu trúc
@@ -18,9 +19,11 @@ MSSV 24520916 · Monorepo npm workspaces (`apps/*`, `packages/*`). File này là
 apps/web/                     React SPA (feed, auth dialog, media upload)
 apps/api/                     Express API: /api/v2/posts, /api/v2/media/sign, /api/v2/users/me/avatar
 packages/mcp-audit-server/    MCP server (src/), QA agent (agent/), fixture cố ý sai (fixtures/), test/
+packages/mcp-dev-agent/       MCP server 3 tool (src/), dev agent (agent/), fixture cố ý sai (fixtures/), test/
 tests/e2e/                    Playwright
 scripts/check-bundle-secrets.mjs
 docs/playwright-snapshot.md   Kết quả snapshot a11y trang feed
+docs/mcp-inspector.md         Gọi 3 tool của mcp-dev-agent bằng MCP Inspector
 AI_FAILURE_AUDIT.md           Nhật ký lỗi AI (bắt buộc cập nhật)
 ```
 
@@ -28,18 +31,49 @@ AI_FAILURE_AUDIT.md           Nhật ký lỗi AI (bắt buộc cập nhật)
 
 ```powershell
 npm ci
-npm run typecheck          # tsc --noEmit cho cả 3 workspace
+npx playwright install chromium   # test của mcp-dev-agent và e2e
+npm run typecheck          # tsc --noEmit cho cả 4 workspace
 npm run lint               # ESLint: a11y + pattern cấm bên dưới
 npm run check:legacy       # không còn GridFS, URL Heroku, API render cũ của React
-npm test                   # Vitest: web, api (supertest), mcp-audit-server (agent chạy mock model)
+npm test                   # Vitest: web, api (supertest), 2 package MCP (agent chạy mock model, cần Chromium)
 npm run test:e2e           # Playwright: mở feed, stories + post card bằng bàn phím, optimistic upload
 npm run build -w apps/web
 npm run check:secrets      # bundle web không chứa secret của server
 ```
 
+Chỉ sửa `mcp-dev-agent` thì vòng nhanh là:
+
+```powershell
+npm run typecheck -w packages/mcp-dev-agent
+npm test -w packages/mcp-dev-agent
+npm run agent:mock -w packages/mcp-dev-agent
+```
+
 `npm run verify` chạy gộp typecheck, lint, check:legacy và test. CI (`.github/workflows/ci.yml`) chạy đúng thứ tự typecheck → lint → check:legacy → vitest → playwright.
 
 Audit nhanh bằng MCP: `npm run build -w packages/mcp-audit-server`, rồi `npx @modelcontextprotocol/inspector node packages/mcp-audit-server/dist/src/index.js` từ gốc repo. Khi quét cả repo, truyền `ignore: ["packages/mcp-audit-server/fixtures", "packages/mcp-dev-agent/fixtures"]`.
+
+## Tool MCP và chính sách duyệt
+
+`packages/mcp-dev-agent`, chạy qua stdio. Cách gọi từng tool: `docs/mcp-inspector.md`.
+
+| Tool | Quyền | Làm gì | Agent được tự gọi? |
+|---|---|---|---|
+| `scan_env_secrets` | read-only (`readOnlyHint: true`) | Tìm secret viết cứng và `.env` chưa ignore, giá trị luôn bị che | Có |
+| `audit_wcag_route` | read-only (`readOnlyHint: true`) | Mở route bằng Chromium, đọc accessibility tree sau khi render | Có |
+| `propose_a11y_patch` | **mutating** (`readOnlyHint: false`) | Sinh unified diff sửa a11y cho `.tsx`/`.jsx`; ghi file khi được duyệt | **Không**, phải có người duyệt |
+
+Chính sách duyệt:
+
+- `propose_a11y_patch` mặc định chỉ trả diff. `apply: true` là *yêu cầu* ghi, không phải quyền ghi: server hỏi người dùng qua MCP elicitation, chỉ ghi khi nhận `approve: true`. Từ chối, đóng hộp thoại, hoặc client không hỏi được người dùng thì file giữ nguyên.
+- Dev agent (AI SDK) có cổng riêng: `toolApproval: { propose_a11y_patch: 'user-approval' }`. Không truyền người duyệt là từ chối.
+- Chỉ ghi đúng diff người dùng đã xem. Source đổi sau lúc xem diff thì tool báo lỗi, phải đề xuất lại.
+- Agent không được tự trả lời yêu cầu duyệt, không ghi file bằng đường khác để né cổng này.
+- `readOnlyHint` chỉ là gợi ý cho client, không phải cơ chế bảo vệ. Việc chặn ghi nằm trong code của tool.
+- Mục `unresolved` (heading nhảy cấp, nút không đoán được nhãn, phần tử lồng nhau…) là việc của người. Không bịa nhãn.
+- Server chỉ chạy stdio. Nếu sau này thêm Streamable HTTP thì phải bind `127.0.0.1` và từ chối Origin khác `127.0.0.1`.
+
+Thêm fixture cố ý sai thì đặt trong `packages/*/fixtures/`: `check:legacy`, ESLint và test quét secret đã miễn sẵn thư mục này.
 
 ## Quy ước làm việc
 
@@ -69,7 +103,20 @@ Audit nhanh bằng MCP: `npm run build -w packages/mcp-audit-server`, rồi `npx
 
 ## QA agent
 
+### mcp-audit-server
+
 `npm run agent:mock -w packages/mcp-audit-server` chạy với model giả trên bản sao fixture. Bản thật cần `QA_AGENT_MODEL` + `AI_GATEWAY_API_KEY` trong `packages/mcp-audit-server/.env`.
 
 - Tối đa 15 bước cho cả phiên, kể cả các lượt chạy lại sau khi duyệt.
 - `applyPatch` luôn ở trạng thái `user-approval`: agent không ghi file nếu người dùng chưa trả lời `y`.
+
+### mcp-dev-agent
+
+`npm run agent:mock -w packages/mcp-dev-agent` chạy với model giả trên bản sao fixture trong thư mục tạm, không cần API key. Bản thật cần `QA_AGENT_MODEL` + `AI_GATEWAY_API_KEY` trong `packages/mcp-dev-agent/.env`, và web đang chạy:
+
+```powershell
+npm run agent -w packages/mcp-dev-agent -- --url http://localhost:5173/ --path apps/web/src
+```
+
+- `ToolLoopAgent` với 3 tool ở trên, `stopWhen: isStepCount(15)`. 15 bước tính cho cả phiên, kể cả các lượt chạy lại sau khi duyệt.
+- Mỗi lượt chỉ đề xuất một patch.

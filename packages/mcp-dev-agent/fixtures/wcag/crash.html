@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Fixture crash</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // Giống SPA hỏng lúc khởi động: HTTP 200 nhưng #root rỗng.
+      throw new ReferenceError('React is not defined')
+    </script>
+  </body>
+</html>

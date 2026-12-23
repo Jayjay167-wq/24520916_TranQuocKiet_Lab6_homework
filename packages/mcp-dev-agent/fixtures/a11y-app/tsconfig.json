@@ -1,0 +1,6 @@
+{
+  "compilerOptions": {
+    // Vite đọc dòng này khi chạy fixture bằng "npx vite packages/mcp-dev-agent/fixtures/a11y-app".
+    "jsx": "react-jsx"
+  }
+}
