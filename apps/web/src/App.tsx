@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AuthDialog } from './components/AuthDialog.tsx'
 import { EvidenceUploadForm } from './components/EvidenceUploadForm.tsx'
 import { PostStream } from './components/PostStream.tsx'
-import { StoriesStrip } from './components/StoriesStrip.tsx'
+import { StoriesCarousel } from './components/StoriesCarousel.tsx'
 import { MOCK_POSTS, MOCK_STORIES } from './data/mockFeed.ts'
 import { useAuthUser } from './hooks/useAuthUser.ts'
 import { useSocialFeed } from './hooks/useSocialFeed.ts'
@@ -43,7 +43,7 @@ export default function App() {
         </div>
       </header>
       <main className="app-main">
-        <StoriesStrip stories={MOCK_STORIES} />
+        <StoriesCarousel stories={MOCK_STORIES} />
         <EvidenceUploadForm
           canPost={authState.status === 'signed-in'}
           onPosted={feed.addPost}

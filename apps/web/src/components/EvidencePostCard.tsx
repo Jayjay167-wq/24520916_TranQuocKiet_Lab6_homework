@@ -36,7 +36,9 @@ export function EvidencePostCard({ post }: EvidencePostCardProps) {
   }
 
   return (
-    <article className="card post-card" aria-labelledby={titleId}>
+    // key={post._id} đặt ở chỗ map (PostStream), không phải trong component như code mẫu slide 30:
+    // key trong JSX trả về của chính component không có tác dụng với React.
+    <article className="card post-card evidence-card" aria-labelledby={titleId}>
       <header className="post-header">
         <h3 id={titleId} className="post-author">
           {post.username}
@@ -48,12 +50,21 @@ export function EvidencePostCard({ post }: EvidencePostCardProps) {
       </header>
 
       {post.mediaUrl && (
-        <img className="post-media" src={post.mediaUrl} alt={`Ảnh bằng chứng của ${post.username}`} loading="lazy" />
+        // Contract slide 30: lazy-load, alt là caption. Caption rỗng (chỉ đăng ảnh) thì dùng mô tả thay thế
+        // để ảnh không bị coi là trang trí (alt="").
+        <img
+          className="post-media"
+          src={post.mediaUrl}
+          alt={post.caption.trim() || `Ảnh bằng chứng do ${post.username} đăng`}
+          loading="lazy"
+          decoding="async"
+        />
       )}
 
       <p className="post-caption">{post.caption}</p>
 
-      {/* Nhãn cố định, trạng thái bật/tắt do aria-pressed truyền đạt. */}
+      {/* Toggle theo APG: tên cố định, trạng thái do aria-pressed truyền đạt (code mẫu slide 30 đổi chữ
+          "Verify Evidence" ↔ "Evidence Verified" khi bấm → screen reader đọc vừa đổi tên vừa đổi trạng thái). */}
       <div className="post-actions">
         <button
           type="button"
@@ -65,11 +76,12 @@ export function EvidencePostCard({ post }: EvidencePostCardProps) {
         </button>
         <button
           type="button"
+          className="verify-button"
           aria-pressed={verified}
           aria-label={`Xác minh bằng chứng của ${post.username}`}
           onClick={() => setVerified((value) => !value)}
         >
-          <span aria-hidden="true">✓</span> <span aria-hidden="true">Xác minh</span>
+          <span aria-hidden="true">{verified ? '✔' : '✓'}</span> <span aria-hidden="true">Xác minh</span>
         </button>
         <button
           type="button"

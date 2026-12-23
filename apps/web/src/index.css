@@ -196,13 +196,44 @@ button:disabled {
   margin-bottom: 1rem;
 }
 
-.stories-list {
+.stories-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.stories-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.stories-controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.stories-controls button {
+  border-radius: 999px;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+/* Carousel cuộn ngang: kéo / lăn chuột ngang / phím mũi tên đều dùng được, mỗi story dừng đúng mép. */
+.stories-track {
   display: flex;
   gap: 0.75rem;
-  margin: 0;
-  padding: 0.25rem 0 0.5rem;
+  padding: 0.25rem 0.25rem 0.5rem;
   overflow-x: auto;
-  list-style: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.25rem;
+  scroll-behavior: smooth;
+}
+
+.story-slide {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
 }
 
 .story {
@@ -278,8 +309,12 @@ button:disabled {
 .post-media {
   display: block;
   width: 100%;
+  /* Giữ chỗ trước khi ảnh lazy tải xong → không nhảy layout (CLS). */
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
   margin-top: 0.75rem;
   border-radius: 0.5rem;
+  background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
 .post-actions {
@@ -354,5 +389,11 @@ button:disabled {
 @media (prefers-reduced-motion: reduce) {
   .progress-fill {
     transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stories-track {
+    scroll-behavior: auto;
   }
 }
