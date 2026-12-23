@@ -30,13 +30,14 @@ AI_FAILURE_AUDIT.md           Nhật ký lỗi AI (bắt buộc cập nhật)
 npm ci
 npm run typecheck          # tsc --noEmit cho cả 3 workspace
 npm run lint               # ESLint: a11y + pattern cấm bên dưới
+npm run check:legacy       # không còn GridFS, URL Heroku, API render cũ của React
 npm test                   # Vitest: web, api (supertest), mcp-audit-server (agent chạy mock model)
-npm run test:e2e           # Playwright: mở feed, mọi nút có tên, Like toggle aria-pressed
+npm run test:e2e           # Playwright: mở feed, stories + post card bằng bàn phím, optimistic upload
 npm run build -w apps/web
 npm run check:secrets      # bundle web không chứa secret của server
 ```
 
-`npm run verify` chạy gộp typecheck, lint và test. CI (`.github/workflows/ci.yml`) chạy đúng thứ tự typecheck → lint → vitest → playwright.
+`npm run verify` chạy gộp typecheck, lint, check:legacy và test. CI (`.github/workflows/ci.yml`) chạy đúng thứ tự typecheck → lint → check:legacy → vitest → playwright.
 
 Audit nhanh bằng MCP: `npm run build -w packages/mcp-audit-server`, rồi `npx @modelcontextprotocol/inspector node packages/mcp-audit-server/dist/src/index.js` từ gốc repo. Khi quét cả repo, truyền `ignore: ["packages/mcp-audit-server/fixtures"]`.
 

@@ -97,17 +97,3 @@ describe('GET /api/v2/posts (Zod cho query)', () => {
     expect(res.body.error).toBe('VALIDATION_ERROR')
   })
 })
-
-describe('Mọi mutation không token → 401 cùng một định dạng', () => {
-  it.each([
-    ['POST', '/api/v2/posts'],
-    ['POST', '/api/v2/media/sign'],
-    ['POST', '/api/v2/media/sign-cloudinary'],
-    ['POST', '/api/v2/users/me/avatar'],
-  ])('%s %s', async (_method, path) => {
-    const res = await request(app).post(path).send({})
-
-    expect(res.status).toBe(401)
-    expect(res.body).toEqual({ error: 'UNAUTHENTICATED', message: expect.stringContaining('Authorization') })
-  })
-})

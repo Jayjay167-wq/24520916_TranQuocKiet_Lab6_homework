@@ -33,6 +33,9 @@ jobs:
       - name: Lint (ESLint + jsx-a11y + pattern cấm)
         run: npm run lint
 
+      - name: Zero legacy debt (scripts/check-legacy.mjs)
+        run: npm run check:legacy
+
       - name: Unit tests (Vitest, QA agent chạy mock model)
         run: npm test
 
