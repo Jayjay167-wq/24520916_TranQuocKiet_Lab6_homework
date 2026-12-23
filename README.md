@@ -4,11 +4,11 @@ MSSV 24520916 · Mạng xã hội bằng chứng #JusticeForHimassTanVuu, bảng
 
 | Bản chạy thật | Link |
 |---|---|
-| Web (Vercel) | _dán link_ |
-| Tracker | _dán link web_`/#mandan` |
-| API (Render) | _dán link_`/api/health` |
-| CI (GitHub Actions) | _dán link_ |
-| Lighthouse a11y | _dán điểm hoặc ảnh_ |
+| Web (Vercel) | https://lab6-evidence-web-24520916.vercel.app |
+| Tracker | https://lab6-evidence-web-24520916.vercel.app/#mandan |
+| API (Render) | https://lab6-evidence-api-24520916.onrender.com/api/health (gói free, lần mở đầu có thể chậm khoảng 1 phút) |
+| CI (GitHub Actions) | https://github.com/Jayjay167-wq/24520916_TranQuocKiet_Lab6_homework/actions/workflows/ci.yml |
+| Lighthouse a11y | Feed 100, tracker 100 (đo trên bản build) |
 
 ## Kiến trúc
 

@@ -24,7 +24,7 @@ Mỗi mục có: **Ngày** · **Commit sửa** · **Prompt** · **Code sai** · 
 | AF-15 | 2026-12-23 | HW3-T3 | `Sentry.setMeasurement` theo slide 32 không gửi được số nào | HW `1563ff7` |
 | AF-16 | 2026-12-23 | HW3-T2 | Badge thiếu tương phản, lint và MCP audit đều không bắt | HW `503d377` |
 | AF-17 | 2026-12-23 | EX2-T1 → HW3-T4 | `npm start` của API không chạy được trên Render | HW `0b42571` |
-| AF-18 | 2026-12-23 | EX2-T1 → deploy | `for await` trên change stream của Mongoose: realtime chết ngay khi khởi động | HW `<điền hash fix change stream>` |
+| AF-18 | 2026-12-23 | EX2-T1 → deploy | `for await` trên change stream của Mongoose: realtime chết ngay khi khởi động | HW `ca3c481` |
 
 Lấy hash để điền: `git log --oneline`.
 
@@ -382,7 +382,7 @@ Verify: clone sạch, `NODE_ENV=production`, build rồi chạy lệnh đó: ser
 
 ## AF-18: `for await` trên change stream của Mongoose (EX2-T1, phát hiện khi deploy)
 
-**Ngày:** 2026-12-23 · **Commit sửa:** HW `<điền hash fix change stream>`
+**Ngày:** 2026-12-23 · **Commit sửa:** HW `ca3c481`
 
 **Prompt.** "EX2-T1: … change stream bắt insert rồi pusher.trigger('posts', 'inserted', doc)."
 
