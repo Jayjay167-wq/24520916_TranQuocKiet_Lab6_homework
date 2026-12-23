@@ -38,7 +38,7 @@ type SecretDetector = {
   skipPlaceholders?: boolean
 }
 
-const SECRET_DETECTORS: readonly SecretDetector[] = [
+export const SECRET_DETECTORS: readonly SecretDetector[] = [
   { id: 'aws-access-key', label: 'AWS access key', regex: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g },
   { id: 'google-api-key', label: 'Google / Firebase API key', regex: /\bAIza[0-9A-Za-z_-]{35}\b/g },
   {
@@ -65,7 +65,7 @@ const SECRET_DETECTORS: readonly SecretDetector[] = [
   },
 ]
 
-const PLACEHOLDER_HINTS = /(test|fake|example|dummy|placeholder|sample|changeme|your[-_]|xxx|\.\.\.|<|\$\{)|^(?:pass(?:word)?|pwd|secret|.{0,5})$/i
+export const PLACEHOLDER_HINTS = /(test|fake|example|dummy|placeholder|sample|changeme|your[-_]|xxx|\.\.\.|<|\$\{)|^(?:pass(?:word)?|pwd|secret|.{0,5})$/i
 const HEROKU_URL = /https?:\/\/[a-z0-9.-]+\.herokuapp\.com\b[^\s'"`)]*/gi
 
 const TEXT_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.json', '.html', '.css', '.md', '.yml', '.yaml', '.toml', '.txt'])

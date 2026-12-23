@@ -39,7 +39,7 @@ npm run check:secrets      # bundle web không chứa secret của server
 
 `npm run verify` chạy gộp typecheck, lint, check:legacy và test. CI (`.github/workflows/ci.yml`) chạy đúng thứ tự typecheck → lint → check:legacy → vitest → playwright.
 
-Audit nhanh bằng MCP: `npm run build -w packages/mcp-audit-server`, rồi `npx @modelcontextprotocol/inspector node packages/mcp-audit-server/dist/src/index.js` từ gốc repo. Khi quét cả repo, truyền `ignore: ["packages/mcp-audit-server/fixtures"]`.
+Audit nhanh bằng MCP: `npm run build -w packages/mcp-audit-server`, rồi `npx @modelcontextprotocol/inspector node packages/mcp-audit-server/dist/src/index.js` từ gốc repo. Khi quét cả repo, truyền `ignore: ["packages/mcp-audit-server/fixtures", "packages/mcp-dev-agent/fixtures"]`.
 
 ## Quy ước làm việc
 

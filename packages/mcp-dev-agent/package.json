@@ -1,0 +1,27 @@
+{
+  "name": "@lab6/mcp-dev-agent",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "MCP server (SDK v2, stdio) cho dev agent Lab 6: quét secret, audit WCAG, đề xuất patch a11y",
+  "bin": {
+    "lab6-mcp-dev-agent": "dist/mcp-dev-agent/src/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/mcp-dev-agent/src/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.0.0",
+    "typescript": "~5.9.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "tsx": "^4.20.0",
+    "vitest": "^3.2.4"
+  }
+}

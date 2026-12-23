@@ -41,8 +41,8 @@ export default defineConfig(
       'test-results/**',
       '.patches/**',
       'Claude outputs/**',
-      // Fixture cố ý chứa lỗi cho MCP audit server (EX3-T2).
-      'packages/mcp-audit-server/fixtures/**',
+      // Fixture cố ý chứa lỗi cho các MCP server (EX3-T2, HW2).
+      'packages/*/fixtures/**',
     ],
   },
   js.configs.recommended,

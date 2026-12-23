@@ -10,11 +10,11 @@ export function successResult(summary: string, data: Record<string, unknown>): C
 }
 
 /** Lỗi trả về như kết quả tool (isError: true) để model đọc được, thay vì làm sập phiên MCP. */
-export function errorResult(error: unknown): CallToolResult {
+export function errorResult(error: unknown, serverName = 'mcp-audit-server'): CallToolResult {
   const message =
     error instanceof AuditInputError
       ? error.message
       : `Lỗi khi audit: ${error instanceof Error ? error.message : String(error)}`
-  if (!(error instanceof AuditInputError)) console.error('[mcp-audit-server]', error)
+  if (!(error instanceof AuditInputError)) console.error(`[${serverName}]`, error)
   return { content: [{ type: 'text', text: message }], isError: true }
 }

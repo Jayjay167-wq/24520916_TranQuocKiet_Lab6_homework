@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { EnvLeakReportSchema, maskSecret, scanEnvLeaks } from '../src/audits/envLeaks.js'
 import { runCheckEnvLeaks } from '../src/tools/checkEnvLeaks.js'
-import { FIXTURE_DIR, PACKAGE_ROOT, REPO_ROOT } from './helpers.js'
+import { FIXTURE_DIR, FIXTURE_DIRS, PACKAGE_ROOT, REPO_ROOT } from './helpers.js'
 
 // Ghép lúc chạy để chính file test không chứa nguyên chuỗi key (nếu không, quét cả repo sẽ báo file này).
 const FIXTURE_AWS_KEY = ['AKIA', 'IOSFODNN7', 'EXAMPLE'].join('')
@@ -93,7 +93,7 @@ describe('runCheckEnvLeaks (handler của tool MCP)', () => {
   })
 
   it('source thật của repo (bỏ fixture) không có secret', async () => {
-    const report = await scanEnvLeaks(REPO_ROOT, '.', ['packages/mcp-audit-server/fixtures'])
+    const report = await scanEnvLeaks(REPO_ROOT, '.', FIXTURE_DIRS)
 
     expect(report.findings).toEqual([])
   })
