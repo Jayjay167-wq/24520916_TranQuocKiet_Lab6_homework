@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   readonly VITE_PUSHER_KEY: string
   readonly VITE_PUSHER_CLUSTER: string
   readonly VITE_API_URL: string
+  /** Bỏ trống thì tắt Sentry. */
+  readonly VITE_SENTRY_DSN?: string
 }
 
 interface ImportMeta {

@@ -1,9 +1,6 @@
 name: CI
 
-on:
-  push:
-    branches: [main]
-  pull_request:
+on: [push, pull_request]
 
 permissions:
   contents: read
@@ -21,13 +18,14 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          # Cùng major với máy dev; @firebase/component yêu cầu >= 24.12.
+          node-version: 24
           cache: npm
 
       - name: Install
         run: npm ci
 
-      - name: Typecheck (web, api, mcp-audit-server)
+      - name: Typecheck (4 workspace)
         run: npm run typecheck
 
       - name: Lint (ESLint + jsx-a11y + pattern cấm)
@@ -36,15 +34,15 @@ jobs:
       - name: Zero legacy debt (scripts/check-legacy.mjs)
         run: npm run check:legacy
 
-      # Trước unit test: test của audit_wcag_route cũng mở Chromium thật.
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      # Trước Vitest (slide 32 để sau): test của mcp-dev-agent cũng mở Chromium thật.
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
 
-      - name: Unit tests (Vitest, QA agent chạy mock model)
+      - name: Unit tests (Vitest)
         run: npm test
 
       - name: E2E (Playwright)
-        run: npm run test:e2e
+        run: npx playwright test
 
       - name: Upload Playwright report
         if: failure()

@@ -20,6 +20,7 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     // Test optimistic update chặn các request tới địa chỉ này bằng page.route, không cần API chạy thật.
-    env: { VITE_API_URL: 'http://localhost:5000' },
+    // DSN rỗng ghi đè .env.local: lỗi cố ý trong e2e không được bắn vào project Sentry thật.
+    env: { VITE_API_URL: 'http://localhost:5000', VITE_SENTRY_DSN: '' },
   },
 })
