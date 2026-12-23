@@ -21,9 +21,10 @@ Mỗi mục có: **Ngày** · **Commit sửa** · **Prompt** · **Code sai** · 
 | AF-12 | 2026-12-23 | HW2-T3 | `elicitInput` đã deprecated trong MCP SDK v2 | HW `e9dba0a` |
 | AF-13 | 2026-12-23 | HW2-T2 → T4 | `audit_wcag_route` báo "0 vi phạm" cho trang trắng | HW `7929186` |
 | AF-14 | 2026-12-23 | HW2-T3 | CLI mất câu trả lời khi hỏi duyệt nhiều lần | HW `e9dba0a` |
-| AF-15 | 2026-12-23 | HW3-T3 | `Sentry.setMeasurement` theo slide 32 không gửi được số nào | HW `<điền hash hw3-t3>` |
-| AF-16 | 2026-12-23 | HW3-T2 | Badge thiếu tương phản, lint và MCP audit đều không bắt | HW `<điền hash hw3-t2>` |
-| AF-17 | 2026-12-23 | EX2-T1 → HW3-T4 | `npm start` của API không chạy được trên Render | HW `<điền hash hw3-t4>` |
+| AF-15 | 2026-12-23 | HW3-T3 | `Sentry.setMeasurement` theo slide 32 không gửi được số nào | HW `1563ff7` |
+| AF-16 | 2026-12-23 | HW3-T2 | Badge thiếu tương phản, lint và MCP audit đều không bắt | HW `503d377` |
+| AF-17 | 2026-12-23 | EX2-T1 → HW3-T4 | `npm start` của API không chạy được trên Render | HW `0b42571` |
+| AF-18 | 2026-12-23 | EX2-T1 → deploy | `for await` trên change stream của Mongoose: realtime chết ngay khi khởi động | HW `<điền hash fix change stream>` |
 
 Lấy hash để điền: `git log --oneline`.
 
@@ -318,7 +319,7 @@ Verify: `y,y` → 2/2, `n,y` → 1/2, `y` → 1/2, không có stdin → 0/2, đ�
 
 ## AF-15: `Sentry.setMeasurement` theo slide 32 không gửi được số nào (HW3-T3)
 
-**Ngày:** 2026-12-23 · **Commit sửa:** HW `<điền hash hw3-t3>`
+**Ngày:** 2026-12-23 · **Commit sửa:** HW `1563ff7`
 
 **Prompt.** "HW3-T3: src/lib/observability.ts: @sentry/react init với browserTracingIntegration… đo LCP, INP, CLS bằng web-vitals rồi Sentry.setMeasurement."
 
@@ -343,7 +344,7 @@ Verify: `tests/e2e/observability.spec.ts` đọc envelope gửi đi trên Chromi
 
 ## AF-16: Badge thiếu tương phản, lint và MCP audit đều không bắt (HW3-T2)
 
-**Ngày:** 2026-12-23 · **Commit sửa:** HW `<điền hash hw3-t2>`
+**Ngày:** 2026-12-23 · **Commit sửa:** HW `503d377`
 
 **Prompt.** "HW3-T2: tab "Man Dan FC Tracker"… a11y đủ để lighthouse >= 95."
 
@@ -361,7 +362,7 @@ Verify: Lighthouse a11y trên bản build: feed 96 → 100, tracker 100.
 
 ## AF-17: `npm start` của API không chạy được trên Render (EX2-T1, phát hiện ở HW3-T4)
 
-**Ngày:** 2026-12-23 · **Commit sửa:** HW `<điền hash hw3-t4>`
+**Ngày:** 2026-12-23 · **Commit sửa:** HW `0b42571`
 
 **Prompt.** "HW3-T4: README.md: … deploy web lên vercel và api lên render (env set ở đâu, CORS, firebase authorized domains, service account qua env)."
 
@@ -377,4 +378,25 @@ Render cấp env qua biến môi trường, không có file `.env` → `node: .e
 
 **Cách sửa.** Giữ script cho local; README dùng Start Command `node apps/api/dist/index.js`.
 
-Verify: clone sạch, `NODE_ENV=production`, build rồi chạy lệnh đó: server đọc env từ môi trường (dừng ở bước validate vì chưa có env). Chưa deploy thật lên Render.
+Verify: clone sạch, `NODE_ENV=production`, build rồi chạy lệnh đó: server đọc env từ môi trường (dừng ở bước validate vì chưa có env). Sau đó deploy thật lên Render: `/api/health` trả `{"ok":true}`.
+
+## AF-18: `for await` trên change stream của Mongoose (EX2-T1, phát hiện khi deploy)
+
+**Ngày:** 2026-12-23 · **Commit sửa:** HW `<điền hash fix change stream>`
+
+**Prompt.** "EX2-T1: … change stream bắt insert rồi pusher.trigger('posts', 'inserted', doc)."
+
+**Code sai.** `apps/api/src/changeStream.ts`:
+
+```ts
+const stream = Post.watch<PostRecord, PostInsertChange>([{ $match: { operationType: 'insert' } }])
+for await (const change of stream) { /* pusher.trigger */ }
+```
+
+Log trên Render: `[change-stream] dừng vì lỗi: TypeError: stream is not async iterable`. API vẫn chạy, `/api/health` vẫn xanh, nhưng bài mới không được đẩy sang Pusher.
+
+**Nguyên nhân.** `Model.watch()` trả về lớp `ChangeStream` của Mongoose (một `EventEmitter`), không phải change stream của MongoDB driver vốn dùng được `for await`. Kiểu TypeScript vẫn cho qua, và không có test nào chạy tới `watchPostInserts`. Người đăng thấy card tạm nên lỗi bị che.
+
+**Cách sửa.** Dùng `stream.on('change' | 'error' | 'close')`, nối hàng đợi để giữ đúng thứ tự.
+
+Verify: `apps/api/src/changeStream.test.ts` chạy lớp `ChangeStream` thật của Mongoose 8.24.13 với driver giả: 3 test trượt ở code cũ với đúng thông báo trên, qua với bản sửa.
