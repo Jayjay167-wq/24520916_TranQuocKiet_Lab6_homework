@@ -23,5 +23,13 @@ async function shutdown(signal: string) {
   await mongoose.disconnect()
 }
 
+// Lưới an toàn: route đã được errorHandler bắt; nếu vẫn có promise bị bỏ quên ở chỗ khác thì
+// log rõ rồi tắt gọn (để process manager khởi động lại) thay vì chạy tiếp ở trạng thái không biết.
+process.on('unhandledRejection', (reason) => {
+  console.error('[api] unhandledRejection (thiếu await/catch ở đâu đó):', reason)
+  process.exitCode = 1
+  void shutdown('unhandledRejection')
+})
+
 process.once('SIGINT', () => void shutdown('SIGINT'))
 process.once('SIGTERM', () => void shutdown('SIGTERM'))

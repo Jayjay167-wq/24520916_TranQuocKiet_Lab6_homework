@@ -63,7 +63,7 @@ describe(`POST ${ENDPOINT}`, () => {
     expect(uploadMock).not.toHaveBeenCalled()
   })
 
-  it('PNG lớn hơn 5MB → 400 LIMIT_FILE_SIZE', async () => {
+  it('PNG lớn hơn 5MB → 413 LIMIT_FILE_SIZE', async () => {
     const tooLarge = Buffer.alloc(MAX_AVATAR_BYTES + 1)
     PNG_BYTES.copy(tooLarge)
 
@@ -72,7 +72,7 @@ describe(`POST ${ENDPOINT}`, () => {
       .set(AUTH_HEADER)
       .attach('avatar', tooLarge, { filename: 'big.png', contentType: 'image/png' })
 
-    expect(res.status).toBe(400)
+    expect(res.status).toBe(413)
     expect(res.body.error).toBe('LIMIT_FILE_SIZE')
     expect(uploadMock).not.toHaveBeenCalled()
   })

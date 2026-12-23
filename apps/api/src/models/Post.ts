@@ -2,7 +2,7 @@ import mongoose, { type InferSchemaType } from 'mongoose'
 
 const postSchema = new mongoose.Schema(
   {
-    authorUid: { type: String, required: true, index: true },
+    authorUid: { type: String, required: true },
     username: { type: String, required: true, trim: true, maxlength: 30 },
     caption: { type: String, default: '', trim: true, maxlength: 2200 },
     mediaUrl: { type: String },
@@ -10,8 +10,11 @@ const postSchema = new mongoose.Schema(
   { timestamps: true, versionKey: false },
 )
 
-// Feed luôn lấy mới nhất trước.
-postSchema.index({ createdAt: -1 })
+// Contract slide 30: index { createdAt: 1 }. MongoDB duyệt index một trường theo cả hai chiều,
+// nên vẫn phục vụ được feed sort({ createdAt: -1 }) và con trỏ `before`.
+postSchema.index({ createdAt: 1 })
+// "Bài của một user, mới nhất trước" (trang cá nhân). Prefix authorUid thay luôn index đơn authorUid cũ.
+postSchema.index({ authorUid: 1, createdAt: -1 })
 
 export type PostRecord = InferSchemaType<typeof postSchema> & { _id: mongoose.Types.ObjectId }
 

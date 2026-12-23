@@ -1,4 +1,4 @@
-import { Router } from 'express'
+import { Router, type RequestHandler } from 'express'
 import { z } from 'zod'
 import { env } from '../config/env.js'
 import { signCloudinaryParams } from '../lib/cloudinarySignature.js'
@@ -16,32 +16,44 @@ export const SignUploadBodySchema = z.strictObject({
     .max(MAX_UPLOAD_BYTES, { error: 'File vượt quá 5MB' }),
 })
 
+/** Contract slide 30: mọi ảnh feed vào đúng folder này. */
+export const EVIDENCE_FOLDER = 'evidence-feed'
+/**
+ * Contract slide 30: TTL 1 giờ. Cloudinary tự từ chối chữ ký có `timestamp` cũ hơn 1 giờ,
+ * nên ttl báo cho client đúng thời hạn thật của chữ ký (không phải giá trị trang trí).
+ */
+export const SIGNATURE_TTL_SECONDS = 3600
+
 export type SignUploadResponse = {
   timestamp: number
   signature: string
-  folder: string
+  folder: typeof EVIDENCE_FOLDER
   apiKey: string
   cloudName: string
+  ttl: typeof SIGNATURE_TTL_SECONDS
+}
+
+const signUpload: RequestHandler = (req, res) => {
+  requireAuthUser(req)
+  SignUploadBodySchema.parse(req.body)
+
+  const timestamp = Math.floor(Date.now() / 1000)
+  const signature = signCloudinaryParams({ folder: EVIDENCE_FOLDER, timestamp }, env.CLOUDINARY_API_SECRET)
+
+  const body: SignUploadResponse = {
+    signature,
+    timestamp,
+    folder: EVIDENCE_FOLDER,
+    apiKey: env.CLOUDINARY_API_KEY,
+    cloudName: env.CLOUDINARY_CLOUD_NAME,
+    ttl: SIGNATURE_TTL_SECONDS,
+  }
+  res.json(body)
 }
 
 export const mediaRouter = Router()
 
 // Token → validate → ký. Secret chỉ đọc từ env server, response không bao giờ chứa nó.
-mediaRouter.post('/sign', verifyFirebaseToken, (req, res) => {
-  const user = requireAuthUser(req)
-  SignUploadBodySchema.parse(req.body)
-
-  const timestamp = Math.floor(Date.now() / 1000)
-  // Mỗi user một thư mục con → dễ truy vết / dọn file.
-  const folder = `${env.CLOUDINARY_UPLOAD_FOLDER}/${user.uid}`
-  const signature = signCloudinaryParams({ folder, timestamp }, env.CLOUDINARY_API_SECRET)
-
-  const body: SignUploadResponse = {
-    timestamp,
-    signature,
-    folder,
-    apiKey: env.CLOUDINARY_API_KEY,
-    cloudName: env.CLOUDINARY_CLOUD_NAME,
-  }
-  res.json(body)
-})
+mediaRouter.post('/sign', verifyFirebaseToken, signUpload)
+// Tên route trong code mẫu slide 30; cùng handler, giữ /sign cho client hiện tại.
+mediaRouter.post('/sign-cloudinary', verifyFirebaseToken, signUpload)

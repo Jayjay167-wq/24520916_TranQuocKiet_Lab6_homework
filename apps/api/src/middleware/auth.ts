@@ -25,22 +25,18 @@ function toUsername(token: DecodedIdToken): string {
   return cleaned !== '' ? cleaned : `user_${token.uid.slice(0, 8)}`
 }
 
-function sendUnauthorized(res: Parameters<RequestHandler>[1], message: string) {
-  res.status(401).json({ error: 'UNAUTHENTICATED', message })
-}
-
-export const verifyFirebaseToken: RequestHandler = async (req, res, next) => {
+// Ném HttpError thay vì tự res.status(401): Express 5 chuyển lỗi của middleware async tới errorHandler,
+// nên mọi 401 có chung một định dạng JSON.
+export const verifyFirebaseToken: RequestHandler = async (req, _res, next) => {
   const token = /^Bearer\s+(\S+)$/i.exec(req.get('authorization') ?? '')?.[1]
   if (!token) {
-    sendUnauthorized(res, 'Thiếu header Authorization: Bearer <Firebase ID token>')
-    return
+    throw new HttpError(401, 'UNAUTHENTICATED', 'Thiếu header Authorization: Bearer <Firebase ID token>')
   }
 
   // Token sai / hết hạn / bị thu hồi đều là 401, không để rơi xuống 500.
   const decoded = await adminAuth.verifyIdToken(token, true).catch(() => null)
   if (!decoded) {
-    sendUnauthorized(res, 'Firebase ID token không hợp lệ hoặc đã hết hạn')
-    return
+    throw new HttpError(401, 'UNAUTHENTICATED', 'Firebase ID token không hợp lệ hoặc đã hết hạn')
   }
 
   req.authUser = {
